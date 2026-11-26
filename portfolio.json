@@ -1,0 +1,395 @@
+{
+  "updated": "2026-11-26",
+  "profile": {
+    "name": "Robert Arowojolu",
+    "headline": "Mechanical Engineering · Manufacturing & Quality",
+    "summary": "Mechanical engineering senior with production-floor experience at Harley-Davidson and Bell Helmets. I design fixtures and components in CAD, run capability studies and weld inspections, and build software tools (Excel/VBA, Python) that make quality data easier to act on.",
+    "school": "Penn State Harrisburg",
+    "degree": "B.S. Mechanical Engineering",
+    "grad": "May 2027",
+    "location": "Pennsylvania",
+    "coursework": [
+      "Machine Design",
+      "Machine Dynamics",
+      "Heat Transfer",
+      "Thermodynamics",
+      "Materials Science",
+      "Fluid Dynamics",
+      "Electrical Circuits & Power Distribution"
+    ],
+    "email": "robertarowojolu@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/robert-arowojolu/"
+  },
+  "projects": [
+    {
+      "id": "p-vawt",
+      "title": "Residential Vertical-Axis Wind Turbine",
+      "kind": "d",
+      "org": "Penn State Capstone · Team 421",
+      "role": "Design team member",
+      "dates": "Sep 2026 – Present",
+      "status": "wip",
+      "summary": "A small vertical-axis wind turbine for turbulent urban wind, balancing aerodynamic performance, structural durability and manufacturability.",
+      "problem": "Rooftop and urban wind is gusty and changes direction constantly, which conventional horizontal-axis turbines handle poorly. The goal is a residential turbine that captures that energy, survives the loading and can be built at reasonable cost.",
+      "approach": [
+        "Modeled the rotor in QBlade to tune airfoil geometry, solidity and tip-speed ratio",
+        "Ran structural FEA on aerodynamic and centrifugal loads and checked fatigue life",
+        "Generated concepts and scored them with a concept-selection rubric",
+        "Building a scaled prototype for wind-tunnel testing"
+      ],
+      "results": [
+        "Wind-tunnel plan compares measured power, torque and vibration against simulation predictions",
+        "Test results will be added once the prototype runs"
+      ],
+      "tools": [
+        "QBlade",
+        "FEA",
+        "SolidWorks",
+        "Concept selection"
+      ],
+      "links": [],
+      "images": []
+    },
+    {
+      "id": "p-cap",
+      "title": "Weld Fixture Capability Study",
+      "kind": "m",
+      "org": "Harley-Davidson · York, PA",
+      "role": "Manufacturing Co-Op",
+      "dates": "2026",
+      "status": "done",
+      "summary": "A six-week capability study on about 300 welded components to find where parallelism variation came from across multiple fixtures.",
+      "problem": "Welded parts were failing gauge checks, but gauge results didn't always match the actual part condition. The team needed to know whether variation came from the fixtures, the process or the gauge.",
+      "approach": [
+        "Measured parallelism on ~300 welded components over 6 weeks",
+        "Compared results fixture by fixture to isolate sources of variation",
+        "Investigated mismatches between gauge failures and measured part condition",
+        "Ran Cut & Etch weld-quality analysis on sample welds"
+      ],
+      "results": [
+        "Gave the team fixture-level data on where variation originates",
+        "Corrected 2 weld maps so inspection locations match robotic weld IDs, improving traceability between robot weld operations and quality inspections"
+      ],
+      "tools": [
+        "Process capability",
+        "Gauge studies",
+        "Cut & Etch",
+        "Excel"
+      ],
+      "links": [],
+      "images": []
+    },
+    {
+      "id": "p-rpn",
+      "title": "PFMEA RPN Tracker",
+      "kind": "m",
+      "org": "Harley-Davidson · York, PA",
+      "role": "Manufacturing Co-Op",
+      "dates": "2026",
+      "status": "done",
+      "summary": "An Excel/VBA tracker and dashboard for the Frame PFMEA that monitors Severity, Occurrence and Detection ratings and ranks risks by RPN.",
+      "problem": "The Frame PFMEA team needed one place to track Severity, Occurrence and Detection ratings and see which failure modes to address first.",
+      "approach": [
+        "Built the tracker in Excel with VBA macros and conditional formatting",
+        "Added an interactive dashboard that ranks failure modes by Risk Priority Number",
+        "Facilitated Frame PFMEA meetings to identify and prioritize manufacturing risks"
+      ],
+      "results": [
+        "Used in Frame PFMEA meetings to prioritize manufacturing risks"
+      ],
+      "tools": [
+        "Excel",
+        "VBA",
+        "Macros",
+        "PFMEA"
+      ],
+      "links": [],
+      "images": []
+    },
+    {
+      "id": "p-fix",
+      "title": "Fixture Reverse Engineering & Redesign",
+      "kind": "d",
+      "org": "Harley-Davidson · York, PA",
+      "role": "Manufacturing Co-Op",
+      "dates": "2026",
+      "status": "done",
+      "summary": "Reverse engineered damaged fixture components for in-house replacement and modeled a new fixture for a proposed pin-stamp relocation.",
+      "problem": "Three manufacturing fixture components were damaged and needed replacements that could be made in-house. Separately, a proposed pin-stamp relocation needed a new fixture design.",
+      "approach": [
+        "Measured and reverse engineered 3 damaged fixture components",
+        "Built 3D CAD models for in-house replacement",
+        "Designed CAD models for a new fixture supporting the pin-stamp relocation",
+        "Modeled the step-by-step manufacturing sequence of Helix Touring fuel tanks for production documentation"
+      ],
+      "results": [
+        "Replacement components modeled for in-house manufacture",
+        "Visual documentation of fuel tank progression through production"
+      ],
+      "tools": [
+        "SolidWorks",
+        "Reverse engineering",
+        "Fixture design",
+        "GD&T"
+      ],
+      "links": [],
+      "images": []
+    },
+    {
+      "id": "p-fsae",
+      "title": "Formula SAE Intake & Exhaust",
+      "kind": "d",
+      "org": "Penn State Formula SAE",
+      "role": "Intake & exhaust designer",
+      "dates": "Sep 2025 – May 2026",
+      "status": "done",
+      "summary": "Intake and exhaust components for a Formula SAE car, designed around airflow, packaging constraints and the existing powertrain.",
+      "problem": "The intake had to improve airflow to the engine while fitting tight packaging limits and integrating with the existing powertrain.",
+      "approach": [
+        "Designed and iterated intake and exhaust components in CAD",
+        "Developed intake geometry around a 42 mm plenum inlet",
+        "Compared venturi, diffuser and plenum configurations",
+        "Used hand calculations of air velocity, pressure change and flow restriction to guide geometry"
+      ],
+      "results": [
+        "Intake geometry selected that met vehicle packaging requirements"
+      ],
+      "tools": [
+        "CAD",
+        "Fluid mechanics",
+        "Packaging"
+      ],
+      "links": [],
+      "images": []
+    },
+    {
+      "id": "p-spc",
+      "title": "SPC Quality Dashboard",
+      "kind": "s",
+      "org": "Personal project",
+      "role": "Developer",
+      "dates": "Nov 2026 – Present",
+      "status": "wip",
+      "summary": "A Python web dashboard that turns raw measurement CSVs into control charts and capability indices, the analysis I did by hand during my co-op.",
+      "problem": "Capability studies mean a lot of repetitive spreadsheet work. I wanted a tool that takes measurement data and produces the charts and indices a quality engineer needs.",
+      "approach": [
+        "Analysis engine in Python (pandas, NumPy) kept separate from the user interface",
+        "Streamlit interface with CSV upload, summary statistics and histograms with spec limits",
+        "I-MR control charts and Cp, Cpk, Pp, Ppk calculations",
+        "Unit tests with pytest"
+      ],
+      "results": [
+        "In progress: MVP covers upload, stats, histogram, I-MR chart and capability indices"
+      ],
+      "tools": [
+        "Python",
+        "pandas",
+        "NumPy",
+        "Plotly",
+        "Streamlit",
+        "pytest"
+      ],
+      "links": [],
+      "images": []
+    },
+    {
+      "id": "p-ev",
+      "title": "Electric Vehicle Gearbox",
+      "kind": "d",
+      "org": "Independent project",
+      "role": "Designer",
+      "dates": "Aug – Sep 2024",
+      "status": "done",
+      "summary": "A compact 2–3 stage EV gearbox, packaged tightly and built from lightweight materials balanced for strength and durability.",
+      "problem": "EV drivetrains need a compact reduction gearbox that is light without giving up strength or durability.",
+      "approach": [
+        "Designed the gear train and housing layout in CAD",
+        "Selected lightweight materials to balance weight, strength and durability",
+        "Ran structural and kinematic analyses under varying load conditions"
+      ],
+      "results": [
+        "Compact packaging with efficiency and durability evaluated in simulation"
+      ],
+      "tools": [
+        "CAD",
+        "Simulation",
+        "Gear design",
+        "Material selection"
+      ],
+      "links": [],
+      "images": []
+    },
+    {
+      "id": "p-nexus",
+      "title": "NEXUS AI Trading Command",
+      "kind": "s",
+      "org": "Personal project",
+      "role": "Developer",
+      "dates": "Nov 2026",
+      "status": "done",
+      "summary": "A desktop trading research app where a crew of AI agents scans markets, proposes trades and checks each one against risk rules before anything is placed.",
+      "problem": "I wanted to test whether a rule-based plus AI-assisted strategy could be trusted, with strict risk controls instead of blind automation.",
+      "approach": [
+        "Python backend with an agent pipeline: market scan, analysis, strategy, risk check, execution, logging",
+        "Broker integrations running in paper (simulated money) mode",
+        "Risk controls: per-trade budget sizing, trade-quality grading, daily loss kill switch, live trading locked behind explicit confirmation",
+        "Backtester to replay the rules on historical data; options simulator using Black-Scholes pricing",
+        "3D globe interface in Three.js, packaged as a macOS app"
+      ],
+      "results": [
+        "A 3-year backtest showed the rule set underperformed buy-and-hold, so the safeguards stay on and the strategy is being reworked"
+      ],
+      "tools": [
+        "Python",
+        "JavaScript",
+        "Three.js",
+        "REST APIs",
+        "Claude API"
+      ],
+      "links": [],
+      "images": []
+    },
+    {
+      "id": "p-atlas",
+      "title": "Atlas Learn-to-Code Platform",
+      "kind": "s",
+      "org": "Personal project",
+      "role": "Designer & developer",
+      "dates": "Jul – Nov 2026",
+      "status": "wip",
+      "summary": "A browser-based Python course built from my own struggle learning to code: write, run and step through code with an AI tutor that gives hints instead of answers.",
+      "problem": "Most beginner courses explain syntax but leave learners stuck on errors. Atlas explains errors in plain language and lets learners see code run line by line.",
+      "approach": [
+        "10-lesson Python fundamentals course with a capstone project",
+        "In-browser code editor and Python interpreter, no install needed",
+        "Step-through visualizer and error explainer",
+        "AI tutor with graded assistance levels from hint-only to full walkthrough",
+        "Typing trainer for code symbols; works offline as an installable web app"
+      ],
+      "results": [
+        "Working v0.1 with full course content and offline support"
+      ],
+      "tools": [
+        "JavaScript",
+        "Python",
+        "PWA",
+        "Claude API"
+      ],
+      "links": [],
+      "images": []
+    }
+  ],
+  "experience": [
+    {
+      "id": "x-hd",
+      "company": "Harley-Davidson",
+      "role": "Manufacturing Co-Op",
+      "dates": "Jan 2026 – Aug 2026",
+      "location": "York, PA",
+      "bullets": [
+        "Reverse engineered 3 damaged fixture components for in-house replacement and modeled a new fixture for a proposed pin-stamp relocation",
+        "Built an Excel/VBA RPN tracker and dashboard; facilitated Frame PFMEA meetings to prioritize manufacturing risks",
+        "Ran a 6-week capability study on ~300 welded components to find sources of parallelism variation across fixtures",
+        "Performed Cut & Etch weld-quality analysis and corrected 2 weld maps to match robotic weld IDs",
+        "Inspected welds from 16 frame and 12 fuel tank fixtures, determining repair requirements and supporting process improvements",
+        "Created 3D CAD models of the Helix Touring fuel tank manufacturing sequence"
+      ]
+    },
+    {
+      "id": "x-bell",
+      "company": "Bell Helmets",
+      "role": "Mechanical Engineer Intern",
+      "dates": "Jun 2025 – Jul 2025",
+      "location": "Bahrain",
+      "bullets": [
+        "Rotated across design, engineering, production and quality supporting high-performance motorsport helmet manufacturing",
+        "Worked hands-on with helmet production and quality control, learning how efficiency, quality and safety requirements shape engineering decisions"
+      ]
+    }
+  ],
+  "certs": [
+    {
+      "id": "c-cswa",
+      "name": "Certified SolidWorks Associate (CSWA)",
+      "issuer": "Dassault Systèmes",
+      "date": "",
+      "credentialId": "",
+      "url": "",
+      "code": "CSWA"
+    },
+    {
+      "id": "c-gpm",
+      "name": "Google Project Management Certificate",
+      "issuer": "Google · Coursera",
+      "date": "",
+      "credentialId": "",
+      "url": "",
+      "code": "PM"
+    }
+  ],
+  "skills": [
+    {
+      "id": "s-cad",
+      "group": "CAD & Simulation",
+      "items": [
+        "SolidWorks",
+        "Fusion 360",
+        "AutoCAD",
+        "Creo Parametric",
+        "3DExperience",
+        "Shapr3D",
+        "QBlade",
+        "FEA"
+      ]
+    },
+    {
+      "id": "s-mfg",
+      "group": "Manufacturing & Quality",
+      "items": [
+        "PFMEA",
+        "Gauge capability studies",
+        "Weld inspection",
+        "Weld testing",
+        "Cut & Etch",
+        "Quality testing",
+        "3D printing",
+        "Prototyping"
+      ]
+    },
+    {
+      "id": "s-code",
+      "group": "Programming & Data",
+      "items": [
+        "Python",
+        "MATLAB",
+        "C/C++",
+        "Java",
+        "VBA",
+        "Excel macros",
+        "pandas",
+        "Streamlit"
+      ]
+    }
+  ],
+  "leadership": [
+    {
+      "id": "l-vp",
+      "org": "National Society of Black Engineers (NSBE)",
+      "role": "Vice President",
+      "dates": "May 2026 – Present",
+      "bullets": [
+        "Co-lead a 30-member collegiate chapter and oversee internal operations of a 10-member executive board",
+        "Coordinate chapter initiatives, professional development and STEM outreach with local schools and community partners"
+      ]
+    },
+    {
+      "id": "l-sec",
+      "org": "National Society of Black Engineers (NSBE)",
+      "role": "Secretary",
+      "dates": "Nov 2025 – Apr 2026",
+      "bullets": [
+        "Kept meeting records, official documentation and correspondence; tracked membership and attendance"
+      ]
+    }
+  ]
+}

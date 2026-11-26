@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robert Arowojolu · Portfolio (Print)</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+/* Letter-size drawing sheets: page 1 profile + index, page 2 experience, then one sheet per project. */
+@page{size:letter;margin:.4in}
+*{box-sizing:border-box}
+body{margin:0;background:#e9ecef;color:#13202b;font:9.5pt/1.38 "IBM Plex Sans",Helvetica,Arial,sans-serif}
+.bar{position:sticky;top:0;z-index:2;background:#13202b;color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px}
+.bar a,.bar button{font:500 14px "IBM Plex Sans",sans-serif;color:#fff;background:transparent;border:1px solid #fff;border-radius:4px;padding:8px 12px;text-decoration:none;cursor:pointer}
+.bar button{background:#1c56c9;border-color:#1c56c9}
+.sheet{width:7.7in;max-width:calc(100% - 24px);min-height:10in;margin:16px auto;background:#fff;border:1.5pt solid #13202b;padding:.28in .34in .18in;display:flex;flex-direction:column;gap:7pt;break-after:page;position:relative}
+.sheet:last-child{break-after:auto}
+h1,h2,h3{font-family:Archivo,"Arial Narrow",Arial,sans-serif;margin:0;line-height:1.05}
+h1{font-size:30pt;font-stretch:72%;text-transform:uppercase;font-weight:800}
+h2{font-size:12pt;text-transform:uppercase;letter-spacing:.04em;border-bottom:1pt solid #13202b;padding-bottom:3pt;margin-top:4pt;font-stretch:85%}
+h3{font-size:20pt;font-stretch:82%;font-weight:750}
+.mono,.tb,.k,.tag,.eyebrow{font-family:"IBM Plex Mono",Menlo,monospace}
+.eyebrow{font-size:8.5pt;letter-spacing:.12em;text-transform:uppercase;color:#1c56c9}
+.muted{color:#566370}
+.tag{display:inline-block;font-size:7.5pt;border:.75pt solid #b9c2ca;padding:1pt 3.5pt;margin:0 2.5pt 2.5pt 0;border-radius:2pt;color:#3a4652}
+ul{margin:3pt 0 0;padding-left:13pt}li{margin-bottom:1pt}
+.row{display:grid;grid-template-columns:1.5in 1fr;gap:12pt;padding:3pt 0;border-bottom:.5pt solid #d5dbe0}.row:last-child{border-bottom:0}
+.idx{display:grid;grid-template-columns:1fr 1fr;column-gap:16pt}.idx .row{grid-template-columns:.95in 1fr;gap:6pt}
+.k{font-size:8pt;letter-spacing:.1em;text-transform:uppercase;color:#566370}
+.cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12pt}
+.cols h4{font:600 8pt "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#566370;margin:0 0 3pt}
+.figs{display:grid;grid-template-columns:repeat(2,1fr);gap:8pt}
+.figs figure{margin:0;border:.75pt solid #b9c2ca}
+.figs img{width:100%;max-height:3.1in;object-fit:contain;display:block;background:#f3f5f7}
+.figs figcaption{font:8pt "IBM Plex Mono",monospace;padding:3pt 5pt;color:#566370}
+.tb{margin-top:auto;display:grid;grid-template-columns:1fr 3fr 1fr 1.1fr .9fr;border:1.5pt solid #13202b;font-size:8pt}
+.tb div{padding:3pt 5pt;border-right:.75pt solid #8e9aa5}.tb div:last-child{border-right:0}
+.tb b{display:block;font-weight:400;font-size:6.5pt;letter-spacing:.1em;text-transform:uppercase;color:#566370}
+.stripe{position:absolute;left:0;top:0;bottom:0;width:5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.kd{background:#1c56c9}.km{background:#b25b0e}.ks{background:#6b46b8}
+@media (max-width:760px){.sheet{min-height:0;padding:16px}.cols,.row{grid-template-columns:1fr}.tb{grid-template-columns:1fr 1fr}}
+@media print{body{background:#fff}.bar{display:none}.sheet{margin:0;max-width:none;width:auto}}
+</style>
+</head>
+<body>
+<div class="bar"><span>Printable portfolio · Letter size · Choose “Save as PDF” in the print dialog</span><span style="display:flex;gap:8px"><a href="./">← Back to site</a><button type="button" id="printBtn">Print / Save as PDF</button></span></div>
+<main id="sheets"><div class="sheet">Loading…</div></main>
+<script>
+(function(){
+"use strict";
+var KINDS={d:{label:"Design & Analysis",cls:"kd"},m:{label:"Manufacturing & Quality",cls:"km"},s:{label:"Software",cls:"ks"}};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function safeUrl(u){return typeof u==="string"&&/^https:\/\//i.test(u.trim())?u.trim():null}
+function imgSrc(im){var s=(im&&im.src)||"";return /^(https:\/\/|[\w.\-\/]+$)/i.test(s)?s:""}
+function fmtDate(iso){var d=new Date(iso+"T12:00:00");return isNaN(d)?iso:d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}
+function initials(n){return n.split(/\s+/).map(function(w,i,a){return i<a.length-1?w[0]+".":w}).join(" ").toUpperCase()}
+document.getElementById("printBtn").addEventListener("click",function(){window.print()});
+
+fetch("portfolio.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(S){
+  var p=S.profile,total=3+S.projects.length;
+  function dwg(pr){var same=S.projects.filter(function(x){return x.kind===pr.kind});return "RA-"+pr.kind.toUpperCase()+String(same.indexOf(pr)+1).padStart(2,"0")}
+  function tags(a){return (a||[]).map(function(t){return '<span class="tag">'+esc(t)+"</span>"}).join("")}
+  function ul(a){return "<ul>"+(a||[]).map(function(t){return "<li>"+esc(t)+"</li>"}).join("")+"</ul>"}
+  function block(n,title,no){return '<div class="tb"><div><b>Drawn by</b>'+esc(initials(p.name))+'</div><div><b>Title</b>'+esc(title)+'</div><div><b>Dwg no</b>'+esc(no)+'</div><div><b>Date</b>'+esc(fmtDate(S.updated))+'</div><div><b>Sheet</b>'+n+" of "+total+"</div></div>"}
+  var out=[];
+  out.push('<section class="sheet"><div class="eyebrow">Engineering Portfolio · '+esc(p.degree)+" · "+esc(p.grad)+"</div><h1>"+esc(p.name)+'</h1><div style="font-size:12.5pt;font-weight:600">'+esc(p.headline)+'</div><div class="mono muted" style="font-size:9pt">'+esc([p.email,p.linkedin?p.linkedin.replace(/^https:\/\/(www\.)?/,""):"",location.host].filter(Boolean).join("  ·  "))+'</div><p style="margin:0;max-width:6.6in">'+esc(p.summary)+"</p>");
+  out.push('<h2>Education</h2><div class="row"><div class="k">'+esc(p.grad)+"</div><div><b>"+esc(p.degree)+"</b>, "+esc(p.school)+'<div style="margin-top:4pt">'+tags(p.coursework)+"</div></div></div>");
+  out.push("<h2>Certifications</h2>"+S.certs.map(function(c){return '<div class="row"><div class="k">'+esc(c.date||"Certified")+"</div><div><b>"+esc(c.name)+"</b> · "+esc(c.issuer)+(c.credentialId?' <span class="mono muted">ID '+esc(c.credentialId)+"</span>":"")+(safeUrl(c.url)?'<div class="mono muted" style="font-size:8pt">'+esc(c.url)+"</div>":"")+"</div></div>"}).join(""));
+  out.push("<h2>Skills</h2>"+S.skills.map(function(s){return '<div class="row"><div class="k">'+esc(s.group)+"</div><div>"+tags(s.items)+"</div></div>"}).join(""));
+  var INDEX='<h2>Project index</h2><div class="idx">'+S.projects.map(function(pr,i){return '<div class="row"><div class="k">'+esc(dwg(pr))+" · Sht "+(i+4)+"</div><div><b>"+esc(pr.title)+'</b> <span class="muted">· '+esc(pr.org)+"</span></div></div>"}).join("")+"</div>";
+  out.push(block(1,"Profile","RA-000")+"</section>");
+  out.push('<section class="sheet"><h2 style="margin-top:0">Experience</h2>'+S.experience.map(function(x){return '<div class="row"><div class="k">'+esc(x.dates)+"<br>"+esc(x.location)+'</div><div><h3 style="font-size:14pt">'+esc(x.company)+'</h3><div style="color:#1c56c9;font-weight:600">'+esc(x.role)+"</div>"+ul(x.bullets)+"</div></div>"}).join(""));
+  out.push(block(2,"Experience","RA-001")+"</section>");
+  out.push('<section class="sheet"><h2 style="margin-top:0">Leadership</h2>'+S.leadership.map(function(x){return '<div class="row"><div class="k">'+esc(x.dates)+"</div><div><b>"+esc(x.org)+"</b> · "+esc(x.role)+ul(x.bullets)+"</div></div>"}).join(""));
+  out.push(INDEX+block(3,"Leadership & project index","RA-002")+"</section>");
+  S.projects.forEach(function(pr,i){
+    var k=KINDS[pr.kind]||KINDS.d;
+    var figs=(pr.images||[]).filter(imgSrc).map(function(im){return '<figure><img src="'+esc(imgSrc(im))+'" alt="'+esc(im.caption||"")+'">'+(im.caption?"<figcaption>"+esc(im.caption)+"</figcaption>":"")+"</figure>"}).join("");
+    var links=(pr.links||[]).filter(function(l){return safeUrl(l.url)});
+    out.push('<section class="sheet"><span class="stripe '+k.cls+'"></span><div class="eyebrow">'+esc(k.label)+" · "+esc(dwg(pr))+" · "+(pr.status==="wip"?"In progress":"Complete")+"</div><h3>"+esc(pr.title)+'</h3><div class="mono muted" style="font-size:9pt">'+esc([pr.org,pr.role,pr.dates].filter(Boolean).join("  ·  "))+'</div><p style="margin:0;font-size:11.5pt">'+esc(pr.summary)+"</p><div>"+tags(pr.tools)+"</div>"+
+      (figs?'<div class="figs">'+figs+"</div>":"")+
+      '<div class="cols"><div><h4>Problem</h4>'+esc(pr.problem)+"</div><div><h4>What I did</h4>"+ul(pr.approach)+"</div><div><h4>Results</h4>"+ul(pr.results)+"</div></div>"+
+      (links.length?'<div class="mono" style="font-size:8.5pt">'+links.map(function(l){return esc(l.label)+": "+esc(l.url)}).join("<br>")+"</div>":"")+
+      block(i+4,pr.title,dwg(pr))+"</section>");
+  });
+  document.getElementById("sheets").innerHTML=out.join("");
+  if(/[?&]print=1/.test(location.search)){
+    var imgs=[].slice.call(document.images).map(function(im){return im.complete?Promise.resolve():new Promise(function(r){im.onload=im.onerror=r})});
+    Promise.all(imgs.concat([document.fonts?document.fonts.ready:Promise.resolve()])).then(function(){setTimeout(function(){window.print()},300)});
+  }
+}).catch(function(){document.getElementById("sheets").innerHTML='<div class="sheet">Couldn\'t load portfolio.json.</div>'});
+})();
+</script>
+</body>
+</html>
