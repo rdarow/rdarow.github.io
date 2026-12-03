@@ -3,7 +3,9 @@
 "use strict";
 var KINDS = { d: { label: "Design & Analysis", cls: "kd" }, m: { label: "Manufacturing & Quality", cls: "km" }, s: { label: "Software", cls: "ks" } };
 var state = null;
-var ui = { filter: "all", open: {}, present: false, slide: 0 };
+var ui = { filter: "all", open: {}, present: false, slide: 0, active: "" };
+var seen = {}, observers = [];
+var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 var root = document.getElementById("pf-root");
 
 function h(tag, attrs) {
@@ -31,21 +33,27 @@ function render() {
   var y = window.scrollY;
   root.replaceChildren(topbar(), hero(), projectsSec(), experienceSec(), certsSec(), skillsSec(), leadershipSec(), footer(), ui.present ? presentView() : null);
   window.scrollTo(0, y);
+  afterRender();
 }
+var SECTIONS = [["projects", "Projects"], ["experience", "Experience"], ["certifications", "Certifications"], ["skills", "Skills"], ["leadership", "Leadership"]];
 function topbar() {
   return h("header", { class: "top" }, h("div", { class: "wrap" },
     h("a", { class: "mark", href: "#top" }, state.profile.name),
-    h("nav", { class: "nav", "aria-label": "Sections" }, [["projects", "Projects"], ["experience", "Experience"], ["certifications", "Certifications"], ["skills", "Skills"], ["leadership", "Leadership"]].map(function (n) { return h("a", { href: "#" + n[0] }, n[1]); })),
+    h("nav", { class: "nav", "aria-label": "Sections" }, SECTIONS.map(function (n) { return h("a", { href: "#" + n[0], "data-sec": n[0], "aria-current": ui.active === n[0] ? "true" : null }, n[1]); })),
     h("div", { class: "actions" },
+      h("button", { class: "btn icon", "aria-label": "Switch light or dark theme", title: "Light / dark", onclick: toggleTheme }, h("span", { "aria-hidden": "true" }, "◐")),
       h("button", { class: "btn", onclick: function () { openPresent(); } }, "▶ Interview mode"),
-      h("a", { class: "btn", href: "print.html?print=1" }, "⎙ Print / PDF"))));
+      h("a", { class: "btn", href: "print.html?print=1" }, "⎙ Print / PDF"))),
+    h("div", { class: "progress", "aria-hidden": "true" }));
 }
 function hero() {
   var p = state.profile;
   return h("div", { class: "hero", id: "top" }, h("div", { class: "wrap" },
+    h("span", { class: "crop tl", "aria-hidden": "true" }), h("span", { class: "crop tr", "aria-hidden": "true" }), h("span", { class: "crop bl", "aria-hidden": "true" }), h("span", { class: "crop br", "aria-hidden": "true" }),
     h("div", null,
       h("div", { class: "eyebrow" }, "Engineering Portfolio · " + p.degree + " · " + p.grad),
       h("h1", null, p.name),
+      h("div", { class: "dim", "aria-hidden": "true" }, h("span", null, String(state.projects.length).padStart(2, "0") + " projects · " + String(state.certs.length).padStart(2, "0") + " certifications · " + String(state.experience.length).padStart(2, "0") + " industry roles")),
       h("div", { class: "headline" }, p.headline),
       h("p", { class: "summary" }, p.summary),
       h("div", { class: "contact" },
@@ -59,7 +67,10 @@ function hero() {
       tb("Projects", String(state.projects.length).padStart(2, "0")), tb("Grad", p.grad),
       tb("Location", p.location), tb("Updated", fmtDate(state.updated)))));
 }
-function sectionHead(id, title, note) { return h("div", { class: "shead" }, h("h2", { id: id }, title), h("span", { class: "note" }, note)); }
+function sectionHead(id, title, note) {
+  var i = SECTIONS.map(function (s) { return s[0]; }).indexOf(id);
+  return h("div", { class: "shead rv", "data-rv": "h-" + id }, h("h2", { id: id }, i >= 0 ? h("span", { class: "secno", "aria-hidden": "true" }, String(i + 1).padStart(2, "0")) : null, title), h("span", { class: "note" }, note));
+}
 function projectsSec() {
   var counts = { all: state.projects.length };
   state.projects.forEach(function (p) { counts[p.kind] = (counts[p.kind] || 0) + 1; });
@@ -74,7 +85,7 @@ function projectsSec() {
 }
 function sheet(p) {
   var k = KINDS[p.kind] || KINDS.d, imgs = (p.images || []).filter(imgSrc);
-  return h("article", { class: "sheet " + k.cls, id: p.id },
+  return h("article", { class: "sheet rv " + k.cls, id: p.id, "data-rv": p.id },
     h("div", { class: "main" },
       h("div", { class: "kind" }, h("span", { class: "dot" }), k.label),
       h("h3", null, p.title),
@@ -112,7 +123,7 @@ function certsSec() {
   return h("section", { class: "block wrap" }, sectionHead("certifications", "Certifications", String(state.certs.length).padStart(2, "0") + " earned"),
     h("div", { class: "certs" }, state.certs.map(function (c) {
       var meta = [c.issuer, c.date ? "Issued " + c.date : null, c.credentialId ? "ID " + c.credentialId : null].filter(Boolean);
-      return h("div", { class: "cert" },
+      return h("div", { class: "cert rv", "data-rv": "c-" + c.name },
         h("div", { class: "seal", "aria-hidden": "true" }, c.code || "✓"),
         h("h3", null, c.name),
         h("div", { class: "meta" }, meta.map(function (m, j) { return [j ? h("br") : null, m]; })),
@@ -139,6 +150,52 @@ function copy(text, btn) {
   var done = function () { var t = btn.textContent; btn.textContent = "Copied"; setTimeout(function () { btn.textContent = t; }, 1400); };
   try { navigator.clipboard.writeText(text).then(done, function () {}); } catch (e) {}
 }
+
+/* Theme: follows the system until the visitor picks one; the choice is remembered. */
+function toggleTheme() {
+  var cur = document.documentElement.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  var next = cur === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("pf-theme", next); } catch (e) {}
+}
+
+/* After each render: fade sheets in as they scroll into view (once), highlight the current section in the nav. */
+function afterRender() {
+  observers.forEach(function (o) { o.disconnect(); }); observers = [];
+  var items = [].slice.call(root.querySelectorAll(".rv"));
+  if (reduceMotion || !("IntersectionObserver" in window)) items.forEach(function (el) { el.classList.add("in"); });
+  else {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); seen[e.target.getAttribute("data-rv")] = 1; io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    items.forEach(function (el) { if (seen[el.getAttribute("data-rv")]) el.classList.add("in", "now"); else io.observe(el); });
+    observers.push(io);
+  }
+  if ("IntersectionObserver" in window) {
+    var spy = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { var t = e.target.querySelector("h2"); if (e.isIntersecting && t) setActive(t.id); });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    SECTIONS.forEach(function (s) { var el = document.getElementById(s[0]); if (el) spy.observe(el.closest("section") || el); });
+    observers.push(spy);
+  }
+  onScroll();
+}
+function setActive(id) {
+  ui.active = id;
+  [].forEach.call(root.querySelectorAll(".nav a"), function (a) { if (a.getAttribute("data-sec") === id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+}
+var ticking = false;
+function onScroll() {
+  if (ticking) return; ticking = true;
+  requestAnimationFrame(function () {
+    ticking = false;
+    if (scrollY < 120 && ui.active) setActive("");
+    var bar = root.querySelector(".progress"); if (!bar) return;
+    var max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, scrollY / max) : 0) + ")";
+  });
+}
+window.addEventListener("scroll", onScroll, { passive: true });
 
 /* Interview mode: one project per screen, arrow keys to move. */
 function slides() {
@@ -193,6 +250,8 @@ document.addEventListener("keydown", function (e) {
 
 fetch("portfolio.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
   state = d;
+  document.documentElement.classList.add("intro");
+  setTimeout(function () { document.documentElement.classList.remove("intro"); }, 1400);
   if (d.profile && d.profile.name) document.title = d.profile.name + " · Engineering Portfolio";
   render();
   if (location.hash === "#present") openPresent();
