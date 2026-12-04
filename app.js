@@ -42,7 +42,7 @@ function render() {
   var changed = r !== lastRoute;
   if (changed && r && !lastRoute) listScroll = y;
   if (p) root.replaceChildren(topbar(), projectPage(p), footer());
-  else root.replaceChildren(topbar(), hero(), projectsSec(), experienceSec(), certsSec(), skillsSec(), leadershipSec(), footer(), ui.present ? presentView() : null);
+  else root.replaceChildren(topbar(), hero(), aboutSec(), projectsSec(), experienceSec(), certsSec(), skillsSec(), leadershipSec(), footer(), ui.present ? presentView() : null);
   lastRoute = r;
   if (!changed) jump(y);
   else if (p) { jump(0); document.title = p.title + " · " + state.profile.name; }
@@ -54,7 +54,7 @@ function render() {
   afterRender();
 }
 window.addEventListener("hashchange", function () { if (!state) return; legacyHash(); if (route() !== lastRoute) render(); });
-var SECTIONS = [["projects", "Projects"], ["experience", "Experience"], ["certifications", "Certifications"], ["skills", "Skills"], ["leadership", "Leadership"]];
+var SECTIONS = [["about", "About"], ["projects", "Projects"], ["experience", "Experience"], ["certifications", "Certifications"], ["skills", "Skills"], ["leadership", "Leadership"]];
 function topbar() {
   return h("header", { class: "top" }, h("div", { class: "wrap" },
     h("a", { class: "mark", href: "#top" }, state.profile.name),
@@ -72,6 +72,7 @@ function hero() {
     h("div", null,
       h("div", { class: "eyebrow" }, "Engineering Portfolio · " + p.degree + " · " + p.grad),
       h("h1", null, p.name),
+      slogan(p.slogan),
       h("div", { class: "dim", "aria-hidden": "true" }, h("span", null, String(state.projects.length).padStart(2, "0") + " projects · " + String(state.certs.length).padStart(2, "0") + " certifications · " + String(state.experience.length).padStart(2, "0") + " industry roles")),
       h("div", { class: "headline" }, p.headline),
       h("p", { class: "summary" }, p.summary),
@@ -85,6 +86,28 @@ function hero() {
       tb("School", p.school, true),
       tb("Projects", String(state.projects.length).padStart(2, "0")), tb("Grad", p.grad),
       tb("Location", p.location), tb("Updated", fmtDate(state.updated)))));
+}
+/* Slogan: each line's last word is the keyword, set in the accent color. */
+function slogan(lines) {
+  if (!lines || !lines.length) return null;
+  return h("p", { class: "slogan" }, lines.map(function (l) {
+    var m = String(l).match(/^(.*?)(\S+?)([.!]?)$/);
+    return h("span", { class: "sl-line" }, m ? [m[1], h("strong", null, m[2]), m[3]] : l);
+  }));
+}
+/* About: story in my words, quick facts, interests and the principles I work by. */
+function aboutSec() {
+  var a = state.about; if (!a) return null;
+  var story = a.story || [];
+  return h("section", { class: "block wrap" }, sectionHead("about", "About me", "My story"),
+    h("div", { class: "about rv", "data-rv": "about" },
+      h("div", { class: "about-story" }, story.map(function (t, i) { return h("p", { class: i ? null : "about-lead" }, t); })),
+      h("aside", { class: "about-side" },
+        (a.facts || []).length ? h("div", { class: "tblock" }, a.facts.map(function (f) { return tb(f.k, f.v, true); })) : null,
+        (a.interests || []).length ? h("div", null, h("div", { class: "lbl" }, "Outside the shop"), tags(a.interests)) : null)),
+    (a.principles || []).length ? h("div", { class: "notes rv", "data-rv": "notes" },
+      h("div", { class: "notes-head" }, h("span", null, "General notes"), h("span", { class: "mono" }, "How I work")),
+      h("ol", null, a.principles.map(function (x) { return h("li", null, x); }))) : null);
 }
 function sectionHead(id, title, note) {
   var i = SECTIONS.map(function (s) { return s[0]; }).indexOf(id);
@@ -341,7 +364,7 @@ function leadershipSec() {
         h("div", null, h("h3", null, x.org), h("div", { class: "xp-role" }, x.role), bullets(x.bullets)));
     })));
 }
-function footer() { return h("footer", null, h("div", { class: "wrap" }, h("span", null, state.profile.name + " · Updated " + fmtDate(state.updated)), h("a", { href: "print.html" }, "Printable version"))); }
+function footer() { return h("footer", null, h("div", { class: "wrap" }, h("span", null, state.profile.name + " · Updated " + fmtDate(state.updated)), (state.profile.slogan || []).length ? h("span", { class: "foot-slogan" }, state.profile.slogan.join(" ")) : null, h("a", { href: "print.html" }, "Printable version"))); }
 function copy(text, btn) {
   var done = function () { var t = btn.textContent; btn.textContent = "Copied"; setTimeout(function () { btn.textContent = t; }, 1400); };
   try { navigator.clipboard.writeText(text).then(done, function () {}); } catch (e) {}
@@ -399,7 +422,7 @@ function slides() {
   var p = state.profile, out = [];
   out.push(function () {
     return h("div", { class: "slide" },
-      h("div", { class: "eyebrow" }, p.degree + " · " + p.school + " · " + p.grad), h("h2", null, p.name), h("p", { class: "lead" }, p.headline),
+      h("div", { class: "eyebrow" }, p.degree + " · " + p.school + " · " + p.grad), h("h2", null, p.name), slogan(p.slogan), h("p", { class: "lead" }, p.headline),
       h("p", { class: "lead", style: "color:var(--muted)" }, p.summary),
       h("div", { class: "tblock", style: "max-width:520px" }, tb("Projects", String(state.projects.length)), tb("Certifications", String(state.certs.length)), tb("Experience", state.experience.map(function (x) { return x.company; }).join(" · "), true)));
   });

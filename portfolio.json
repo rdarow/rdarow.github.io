@@ -19,7 +19,50 @@
       "Electrical Circuits & Power Distribution"
     ],
     "email": "robertarowojolu@gmail.com",
-    "linkedin": "https://www.linkedin.com/in/robert-arowojolu/"
+    "linkedin": "https://www.linkedin.com/in/robert-arowojolu/",
+    "slogan": [
+      "Driven by Curiosity.",
+      "Built on Engineering.",
+      "Focused on Innovation."
+    ]
+  },
+  "about": {
+    "story": [
+      "I'm a mechanical engineering senior at Penn State Harrisburg, graduating in May 2027. I learn by building. When I wanted to learn Python, I skipped the course and built a manufacturing-data dashboard that taught me as it came together.",
+      "That habit followed me onto the production floor. At Bell Helmets in Bahrain I rotated through design, production and quality on motorsport helmets. At Harley-Davidson I reverse engineered fixtures, ran a 300-part capability study and built the RPN tracker the team used to run its PFMEA meetings. If I do something twice, I build the tool for it.",
+      "I also care about bringing people up behind me. As NSBE vice president I help lead a 30-member chapter and run STEM outreach with local schools, and Atlas, the learn-to-code platform I'm building, comes from my own struggle learning to program: it's the path I wish I'd had."
+    ],
+    "facts": [
+      {
+        "k": "School",
+        "v": "Penn State Harrisburg"
+      },
+      {
+        "k": "Graduating",
+        "v": "May 2027"
+      },
+      {
+        "k": "Worked in",
+        "v": "York, PA · Bahrain"
+      },
+      {
+        "k": "Leadership",
+        "v": "NSBE Vice President"
+      }
+    ],
+    "interests": [
+      "Cars & automotive specs",
+      "Fitness & training",
+      "Markets & trading systems",
+      "Building software tools"
+    ],
+    "principles": [
+      "If I do something twice, I build the tool for it.",
+      "Specs before mods: get the facts, then decide what to change.",
+      "Form my own view first, then ask.",
+      "Show the win. Progress is fuel.",
+      "Thank the people who helped me up."
+    ]
   },
   "projects": [
     {
