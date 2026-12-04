@@ -43,6 +43,19 @@ Copy an existing project block (from `{` to `},`), paste it where you want it in
 
 Order in the file = order on the site. Drawing numbers (RA-D01…) are assigned automatically.
 
+## Edit your story (About me)
+
+Everything in the About section lives under `"about"` in `portfolio.json`:
+
+- `story`: your paragraphs, in order. The first one shows larger. To add one, put a comma after the last paragraph and add a new one in "double quotes".
+- `facts`: the small table on the right, as `{ "k": "Label", "v": "Value" }` pairs.
+- `interests`: the tags under "Outside the shop".
+- `principles`: the numbered "General notes · How I work" list.
+
+Your slogan is `"slogan"` inside `"profile"`, one line per item. The last word of each line is highlighted.
+
+To write it directly: open `portfolio.json` on GitHub, click the pencil ✎, edit the text between the quotes, then **Commit changes**. The site updates in about a minute.
+
 ## Choose the featured project
 
 The large panel at the top of Projects shows the project named in `"featured"` near the top of `portfolio.json`:

@@ -28,11 +28,20 @@
   },
   "about": {
     "story": [
-      "I'm a mechanical engineering senior at Penn State Harrisburg, graduating in May 2027. I learn by building. When I wanted to learn Python, I skipped the course and built a manufacturing-data dashboard that taught me as it came together.",
-      "That habit followed me onto the production floor. At Bell Helmets in Bahrain I rotated through design, production and quality on motorsport helmets. At Harley-Davidson I reverse engineered fixtures, ran a 300-part capability study and built the RPN tracker the team used to run its PFMEA meetings. If I do something twice, I build the tool for it.",
+      "I'm of Nigerian descent and grew up in Bahrain from the age of five. What pulled me into engineering was Transformers: the complexity of how they're built and how every part moves together. I wanted to build something like that, something that could change the world, and that's still what drives me.",
+      "Today I'm a mechanical engineering senior at Penn State Harrisburg, graduating in May 2027. I learn by building. When I wanted to learn Python, I skipped the course and built a manufacturing-data dashboard that taught me as it came together.",
+      "That habit followed me onto the production floor. Back in Bahrain, at Bell Helmets, I rotated through design, production and quality on motorsport helmets. At Harley-Davidson I reverse engineered fixtures, ran a 300-part capability study and built the RPN tracker the team used to run its PFMEA meetings. If I do something twice, I build the tool for it.",
       "I also care about bringing people up behind me. As NSBE vice president I help lead a 30-member chapter and run STEM outreach with local schools, and Atlas, the learn-to-code platform I'm building, comes from my own struggle learning to program: it's the path I wish I'd had."
     ],
     "facts": [
+      {
+        "k": "Heritage",
+        "v": "Nigerian"
+      },
+      {
+        "k": "Grew up in",
+        "v": "Bahrain, from age 5"
+      },
       {
         "k": "School",
         "v": "Penn State Harrisburg"
@@ -51,10 +60,10 @@
       }
     ],
     "interests": [
-      "Cars & automotive specs",
-      "Fitness & training",
-      "Markets & trading systems",
-      "Building software tools"
+      "Building things",
+      "Fashion",
+      "Cars",
+      "Fitness & training"
     ],
     "principles": [
       "If I do something twice, I build the tool for it.",
