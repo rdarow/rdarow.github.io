@@ -30,7 +30,7 @@
     "story": [
       "I'm of Nigerian descent and grew up in Bahrain from the age of five. What pulled me into engineering was Transformers: the complexity of how they're built and how every part moves together. I wanted to build something like that, something that could change the world, and that's still what drives me.",
       "Today I'm a mechanical engineering senior at Penn State Harrisburg, graduating in May 2027. I learn by building. When I wanted to learn Python, I skipped the course and built a manufacturing-data dashboard that taught me as it came together.",
-      "That habit followed me onto the production floor. Back in Bahrain, at Bell Helmets, I rotated through design, production and quality on motorsport helmets. At Harley-Davidson I reverse engineered fixtures, ran a 300-part capability study and built the RPN tracker the team used to run its PFMEA meetings. If I do something twice, I build the tool for it.",
+      "That habit followed me onto the production floor. My first internships were back in Bahrain: copper tube manufacturing at Mueller Middle East, web development at Syskode Technologies, then design, production and quality on motorsport helmets at Bell Helmets. At Harley-Davidson I reverse engineered fixtures, ran a 300-part capability study and built the RPN tracker the team used to run its PFMEA meetings. If I do something twice, I build the tool for it.",
       "I also care about bringing people up behind me. As NSBE vice president I help lead a 30-member chapter and run STEM outreach with local schools, and Atlas, the learn-to-code platform I'm building, comes from my own struggle learning to program: it's the path I wish I'd had."
     ],
     "facts": [
@@ -390,6 +390,30 @@
       "bullets": [
         "Rotated across design, engineering, production and quality supporting high-performance motorsport helmet manufacturing",
         "Worked hands-on with helmet production and quality control, learning how efficiency, quality and safety requirements shape engineering decisions"
+      ]
+    },
+    {
+      "id": "x-syskode",
+      "company": "Syskode Technologies",
+      "role": "Tech Intern",
+      "dates": "May 2024 – Aug 2024",
+      "location": "Manama, Bahrain",
+      "bullets": [
+        "Built and updated client websites in WordPress for a global IT solutions provider",
+        "Improved navigation, accessibility and responsiveness across desktop and mobile",
+        "Tested each design and worked with stakeholders to make sure it met the client's goals"
+      ]
+    },
+    {
+      "id": "x-mueller",
+      "company": "Mueller Middle East",
+      "role": "Mechanical Engineer Intern",
+      "dates": "Dec 2023 – Jan 2024",
+      "location": "Bahrain",
+      "bullets": [
+        "Supported copper tube manufacturing for plumbing, HVAC and industrial applications",
+        "Worked hands-on with extrusion, drawing and annealing, and contributed to quality control against standards for accuracy, durability and surface finish",
+        "Built a foundation in oil rig systems and the safety practices behind large-scale engineering work"
       ]
     }
   ],
