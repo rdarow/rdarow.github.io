@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-26",
+  "updated": "2026-12-04",
   "profile": {
     "name": "Robert Arowojolu",
     "headline": "Mechanical Engineering · Manufacturing & Quality",
@@ -46,6 +46,39 @@
         "FEA",
         "SolidWorks",
         "Concept selection"
+      ],
+      "links": [],
+      "images": []
+    },
+    {
+      "id": "p-me410",
+      "title": "Laminar Pipe-Flow Heat Transfer Calculator",
+      "kind": "d",
+      "org": "Penn State · ME 410 Heat Transfer",
+      "role": "Lead developer (team of 2)",
+      "dates": "Dec 2026",
+      "status": "done",
+      "summary": "A Python calculator for fully developed laminar flow in a pipe that shows every equation with its numbers plugged in, catches bad inputs before they become bad answers, and is verified against independent hand calculations.",
+      "problem": "Pipe-flow heat transfer problems are easy to get subtly wrong: Celsius entered as kelvin, a flow that is actually turbulent, or properties taken at the wrong temperature. The assignment was to build an AI-assisted calculator for constant wall temperature and constant wall heat flux, then prove it right.",
+      "approach": [
+        "Implemented Re, Pr, hydrodynamic and thermal entry lengths, Nu (3.66 constant T_s, 4.36 constant q_s), h, outlet bulk and wall temperatures and heat rate from the textbook (Fundamentals of Thermal-Fluid Sciences, 5th ed.) correlations",
+        "Built input checks that stop on missing, negative, NaN or infinite values, likely Celsius entries, inconsistent flow rate vs velocity, and Re ≥ 2300 (out of scope)",
+        "Added engineering-judgment warnings for short pipes (not fully developed), Pr that doesn't match μc_p/k, and outlet temperatures far from the property temperature",
+        "Developed with Penn State AI Studio, tested each version and rejected AI output that didn't hold up (its own \"hand check\", non-textbook water properties, and a wrong claim about the property table)",
+        "Wrote 25 test inputs (V1–V6) covering both cases, flow-rate trends, energy balance, invalid inputs and edge cases"
+      ],
+      "results": [
+        "Matched independent hand calculations within 0.01% and 0.000 K on both verification cases",
+        "All 11 invalid-input tests stopped with a specific error message; every edge case produced the right stop or warning",
+        "Caught and fixed three bugs in the first version: accepted NaN/infinite inputs, let water reach 1052 K without a warning, and crashed on non-interactive input",
+        "Showed that evaluating properties at the mean bulk temperature shifted Re by 8.5–12.8% but outlet temperatures by under 0.1 K, since Nu is constant in fully developed laminar flow"
+      ],
+      "tools": [
+        "Python",
+        "Heat transfer",
+        "Internal convection",
+        "Verification & validation",
+        "AI-assisted development"
       ],
       "links": [],
       "images": []
