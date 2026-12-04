@@ -43,6 +43,16 @@ Copy an existing project block (from `{` to `},`), paste it where you want it in
 
 Order in the file = order on the site. Drawing numbers (RA-D01…) are assigned automatically.
 
+## Choose the featured project
+
+The large panel at the top of Projects shows the project named in `"featured"` near the top of `portfolio.json`:
+
+```json
+"featured": "p-me410",
+```
+
+Change it to any project's `id`. Each project also has its own page at `https://rdarow.github.io/#/p/<id>`, so you can send a recruiter straight to one.
+
 ## Add a certification
 
 Add to `"certs"`: `name`, `issuer`, `date`, `credentialId`, `url` (verification link, must start with `https://`), `code` (2–4 letters for the badge).
