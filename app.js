@@ -54,7 +54,7 @@ function render() {
   afterRender();
 }
 window.addEventListener("hashchange", function () { if (!state) return; legacyHash(); if (route() !== lastRoute) render(); });
-var SECTIONS = [["about", "About"], ["projects", "Projects"], ["experience", "Experience"], ["certifications", "Certifications"], ["skills", "Skills"], ["leadership", "Leadership"]];
+var SECTIONS = [["about", "My Story"], ["projects", "Projects"], ["experience", "Experience"], ["certifications", "Certifications"], ["skills", "Skills"], ["leadership", "Leadership"]];
 function topbar() {
   return h("header", { class: "top" }, h("div", { class: "wrap" },
     h("a", { class: "mark", href: "#top" }, state.profile.name),
@@ -76,6 +76,7 @@ function hero() {
       h("div", { class: "dim", "aria-hidden": "true" }, h("span", null, String(state.projects.length).padStart(2, "0") + " projects · " + String(state.certs.length).padStart(2, "0") + " certifications · " + String(state.experience.length).padStart(2, "0") + " industry roles")),
       h("div", { class: "headline" }, p.headline),
       h("p", { class: "summary" }, p.summary),
+      p.workAuth ? h("a", { class: "auth", href: "#about" }, h("span", { "aria-hidden": "true" }, "✓"), p.workAuth) : null,
       h("div", { class: "contact" },
         p.email ? h("a", { class: "addr", href: "mailto:" + p.email }, p.email) : null,
         p.email ? h("button", { class: "btn small", onclick: function (e) { copy(p.email, e.currentTarget); } }, "Copy email") : null,
@@ -99,10 +100,13 @@ function slogan(lines) {
 function aboutSec() {
   var a = state.about; if (!a) return null;
   var story = a.story || [];
-  return h("section", { class: "block wrap" }, sectionHead("about", "About me", "My story"),
+  return h("section", { class: "block wrap" }, sectionHead("about", "My Story", "Who I am"),
     h("div", { class: "about rv", "data-rv": "about" },
       h("div", { class: "about-story" }, story.map(function (t, i) { return h("p", { class: i ? null : "about-lead" }, t); })),
       h("aside", { class: "about-side" },
+        (a.eligibility || []).length ? h("div", { class: "elig" },
+          h("div", { class: "elig-head" }, h("span", null, "Work eligibility"), h("span", { class: "elig-ok" }, "✓ No sponsorship needed")),
+          a.eligibility.map(function (e) { return h("div", { class: "elig-row" }, h("span", { class: "k" }, e.k), h("span", { class: "v" }, e.v)); })) : null,
         (a.facts || []).length ? h("div", { class: "tblock" }, a.facts.map(function (f) { return tb(f.k, f.v, true); })) : null,
         (a.interests || []).length ? h("div", null, h("div", { class: "lbl" }, "Outside the shop"), tags(a.interests)) : null)),
     (a.principles || []).length ? h("div", { class: "notes rv", "data-rv": "notes" },

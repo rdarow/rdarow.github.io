@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "featured": "p-me410",
   "profile": {
     "name": "Robert Arowojolu",
@@ -24,23 +24,21 @@
       "Driven by Curiosity.",
       "Built on Engineering.",
       "Focused on Innovation."
-    ]
+    ],
+    "workAuth": "U.S. citizen · No sponsorship needed"
   },
   "about": {
     "story": [
-      "I'm of Nigerian descent and grew up in Bahrain from the age of five. What pulled me into engineering was Transformers: the complexity of how they're built and how every part moves together. I wanted to build something like that, something that could change the world, and that's still what drives me.",
-      "Today I'm a mechanical engineering senior at Penn State Harrisburg, graduating in May 2027. I learn by building. When I wanted to learn Python, I skipped the course and built a manufacturing-data dashboard that taught me as it came together.",
-      "That habit followed me onto the production floor. My first internships were back in Bahrain: copper tube manufacturing at Mueller Middle East, web development at Syskode Technologies, then design, production and quality on motorsport helmets at Bell Helmets. At Harley-Davidson I reverse engineered fixtures, ran a 300-part capability study and built the RPN tracker the team used to run its PFMEA meetings. If I do something twice, I build the tool for it.",
-      "I also care about bringing people up behind me. As NSBE vice president I help lead a 30-member chapter and run STEM outreach with local schools, and Atlas, the learn-to-code platform I'm building, comes from my own struggle learning to program: it's the path I wish I'd had."
+      "I was born in California, but I grew up in Bahrain. My family is Nigerian, and Bahrain was home from the time I was five. Somewhere along the way I got hooked on Transformers. Not just the action, but the idea that a machine that complicated could exist at all, with every part knowing exactly where to go. I wanted to build something like that, something that could change the world. Honestly, that's still why I do this.",
+      "Now I'm a mechanical engineering senior at Penn State Harrisburg, finishing in May 2027. I've always learned best by building. When I decided to learn Python, I didn't sign up for a course. I picked a real problem, a dashboard for manufacturing data, and figured it out as I went.",
+      "My first internships were back in Bahrain. I worked on copper tube production at Mueller Middle East, built websites at Syskode Technologies, and saw how a motorsport helmet goes from design to safety testing at Bell Helmets. Then came eight months at Harley-Davidson, where I reverse engineered fixtures, tracked down weld variation across 300 parts, and built the RPN tracker the team used in its PFMEA meetings. That's where a rule of mine really stuck: if I'm doing something twice, I build a tool for it.",
+      "I care just as much about bringing people up with me. As vice president of our NSBE chapter, I help run a 30-member group and our outreach with local schools. And Atlas, the learn-to-code platform I'm building, exists because programming didn't come easy to me. I'm building the guide I wish I'd had.",
+      "Outside of engineering, I'm into fashion, cars and staying in shape, and I'm usually in the middle of building something."
     ],
     "facts": [
       {
         "k": "Heritage",
         "v": "Nigerian"
-      },
-      {
-        "k": "Grew up in",
-        "v": "Bahrain, from age 5"
       },
       {
         "k": "School",
@@ -71,6 +69,16 @@
       "Form my own view first, then ask.",
       "Show the win. Progress is fuel.",
       "Thank the people who helped me up."
+    ],
+    "eligibility": [
+      {
+        "k": "United States",
+        "v": "U.S. citizen, born in California. Authorized to work in the U.S. with no sponsorship needed."
+      },
+      {
+        "k": "United Kingdom",
+        "v": "U.K. citizen"
+      }
     ]
   },
   "projects": [

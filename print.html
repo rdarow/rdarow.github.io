@@ -16,6 +16,7 @@ body{margin:0;background:#e9ecef;color:#13202b;font:9.5pt/1.38 "IBM Plex Sans",H
 .bar button{background:#1c56c9;border-color:#1c56c9}
 .sheet{width:7.7in;max-width:calc(100% - 24px);min-height:10in;margin:16px auto;background:#fff;border:1.5pt solid #13202b;padding:.28in .34in .18in;display:flex;flex-direction:column;gap:7pt;break-after:page;position:relative}
 .sheet:last-child{break-after:auto}
+#sheets .sheet:first-child{gap:4.5pt}
 h1,h2,h3{font-family:Archivo,"Arial Narrow",Arial,sans-serif;margin:0;line-height:1.05}
 h1{font-size:30pt;font-stretch:72%;text-transform:uppercase;font-weight:800}
 h2{font-size:12pt;text-transform:uppercase;letter-spacing:.04em;border-bottom:1pt solid #13202b;padding-bottom:3pt;margin-top:4pt;font-stretch:85%}
@@ -64,7 +65,7 @@ fetch("portfolio.json",{cache:"no-cache"}).then(function(r){return r.json()}).th
   function ul(a){return "<ul>"+(a||[]).map(function(t){return "<li>"+esc(t)+"</li>"}).join("")+"</ul>"}
   function block(n,title,no){return '<div class="tb"><div><b>Drawn by</b>'+esc(initials(p.name))+'</div><div><b>Title</b>'+esc(title)+'</div><div><b>Dwg no</b>'+esc(no)+'</div><div><b>Date</b>'+esc(fmtDate(S.updated))+'</div><div><b>Sheet</b>'+n+" of "+total+"</div></div>"}
   var out=[];
-  out.push('<section class="sheet"><div class="eyebrow">Engineering Portfolio · '+esc(p.degree)+" · "+esc(p.grad)+"</div><h1>"+esc(p.name)+'</h1>'+((p.slogan||[]).length?'<div class="mono" style="font-size:10pt;color:#1c56c9">'+esc(p.slogan.join("  "))+'</div>':'')+'<div style="font-size:12.5pt;font-weight:600">'+esc(p.headline)+'</div><div class="mono muted" style="font-size:9pt">'+esc([p.email,p.linkedin?p.linkedin.replace(/^https:\/\/(www\.)?/,""):"",location.host].filter(Boolean).join("  ·  "))+'</div><p style="margin:0;max-width:6.6in">'+esc(p.summary)+"</p>");
+  out.push('<section class="sheet"><div class="eyebrow">Engineering Portfolio · '+esc(p.degree)+" · "+esc(p.grad)+"</div><h1>"+esc(p.name)+'</h1>'+((p.slogan||[]).length?'<div class="mono" style="font-size:10pt;color:#1c56c9">'+esc(p.slogan.join("  "))+'</div>':'')+'<div style="font-size:12.5pt;font-weight:600">'+esc(p.headline)+'</div><div class="mono muted" style="font-size:9pt">'+esc([p.email,p.linkedin?p.linkedin.replace(/^https:\/\/(www\.)?/,""):"",location.host].filter(Boolean).join("  ·  "))+'</div>'+((S.about&&S.about.eligibility||[]).length?'<div style="font-size:8.5pt;margin-top:-4pt"><b>Work eligibility:</b> U.S. citizen (born in California), no sponsorship needed · U.K. citizen</div>':'')+'<p style="margin:0;max-width:6.6in">'+esc(p.summary)+"</p>");
   out.push('<h2>Education</h2><div class="row"><div class="k">'+esc(p.grad)+"</div><div><b>"+esc(p.degree)+"</b>, "+esc(p.school)+'<div style="margin-top:4pt">'+tags(p.coursework)+"</div></div></div>");
   out.push("<h2>Certifications</h2>"+S.certs.map(function(c){return '<div class="row"><div class="k">'+esc(c.date||"Certified")+"</div><div><b>"+esc(c.name)+"</b> · "+esc(c.issuer)+(c.credentialId?' <span class="mono muted">ID '+esc(c.credentialId)+"</span>":"")+(safeUrl(c.url)?'<div class="mono muted" style="font-size:8pt">'+esc(c.url)+"</div>":"")+"</div></div>"}).join(""));
   out.push("<h2>Skills</h2>"+S.skills.map(function(s){return '<div class="row"><div class="k">'+esc(s.group)+"</div><div>"+tags(s.items)+"</div></div>"}).join(""));
