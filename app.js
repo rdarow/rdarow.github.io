@@ -54,7 +54,7 @@ function render() {
   afterRender();
 }
 window.addEventListener("hashchange", function () { if (!state) return; legacyHash(); if (route() !== lastRoute) render(); });
-var SECTIONS = [["about", "My Story"], ["projects", "Projects"], ["experience", "Experience"], ["certifications", "Certifications"], ["skills", "Skills"], ["leadership", "Leadership"], ["contact", "Contact"]];
+var SECTIONS = [["about", "My Story"], ["projects", "Projects"], ["experience", "Experience"], ["certifications", "Certs"], ["skills", "Skills"], ["leadership", "Leadership"], ["contact", "Contact"]];
 function topbar() {
   return h("header", { class: "top" }, h("div", { class: "wrap" },
     h("a", { class: "mark", href: "#top" }, state.profile.name),
