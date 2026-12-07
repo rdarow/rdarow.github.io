@@ -256,6 +256,34 @@
       "images": []
     },
     {
+      "id": "p-desk",
+      "title": "Custom Desk & Cabinet",
+      "kind": "m",
+      "org": "Personal project",
+      "role": "Designer and maker",
+      "dates": "2019 – 2023",
+      "status": "done",
+      "summary": "A custom desk and cabinet I made for my home, combining woodworking and metalworking.",
+      "problem": "I wanted furniture I could actually use at home, and a way to put the skills I was learning in GCSE and A Level Design & Technology into something real.",
+      "approach": [
+        "Built the desk and cabinet using both woodworking and metalworking",
+        "Used welding, brazing and CNC machining to make them"
+      ],
+      "results": [
+        "Two finished, functional pieces of furniture made for home use",
+        "Hands-on fabrication experience before starting my mechanical engineering degree"
+      ],
+      "tools": [
+        "Woodworking",
+        "Metalworking",
+        "Welding",
+        "Brazing",
+        "CNC machining"
+      ],
+      "links": [],
+      "images": []
+    },
+    {
       "id": "p-nexus",
       "title": "NEXUS AI Trading Command",
       "kind": "s",
