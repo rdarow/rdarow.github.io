@@ -172,35 +172,6 @@
       "images": []
     },
     {
-      "id": "p-fix",
-      "title": "Fixture Reverse Engineering & Redesign",
-      "kind": "d",
-      "org": "Harley-Davidson · York, PA",
-      "role": "Manufacturing Co-Op",
-      "dates": "2026",
-      "status": "done",
-      "summary": "Reverse engineered damaged fixture components for in-house replacement and modeled a new fixture for a proposed pin-stamp relocation.",
-      "problem": "Three manufacturing fixture components were damaged and needed replacements that could be made in-house. Separately, a proposed pin-stamp relocation needed a new fixture design.",
-      "approach": [
-        "Measured and reverse engineered 3 damaged fixture components",
-        "Built 3D CAD models for in-house replacement",
-        "Designed CAD models for a new fixture supporting the pin-stamp relocation",
-        "Modeled the step-by-step manufacturing sequence of Helix Touring fuel tanks for production documentation"
-      ],
-      "results": [
-        "Replacement components modeled for in-house manufacture",
-        "Visual documentation of fuel tank progression through production"
-      ],
-      "tools": [
-        "SolidWorks",
-        "Reverse engineering",
-        "Fixture design",
-        "GD&T"
-      ],
-      "links": [],
-      "images": []
-    },
-    {
       "id": "p-fsae",
       "title": "Formula SAE Intake & Exhaust",
       "kind": "d",
