@@ -254,17 +254,20 @@
     },
     {
       "id": "p-rpn",
-      "title": "PFMEA RPN Tracker",
+      "title": "PFMEA RPN Tracker & Dashboard",
       "kind": "m",
       "org": "Harley-Davidson · York, PA",
       "role": "Manufacturing Co-Op",
-      "dates": "2026",
+      "dates": "Jun – Aug 2026",
       "status": "done",
       "summary": "An Excel/VBA tracker and dashboard for the Frame PFMEA that monitors Severity, Occurrence and Detection ratings and ranks risks by RPN.",
       "problem": "The Frame PFMEA team needed one place to track Severity, Occurrence and Detection ratings and see which failure modes to address first.",
       "approach": [
-        "Built the tracker in Excel with VBA macros and conditional formatting",
-        "Added an interactive dashboard that ranks failure modes by Risk Priority Number",
+        "Built the tracker in Excel with VBA macros and conditional formatting, and refined it over 10 versions",
+        "One-click import for each of two PFMEAs, with automatic ranking by revised RPN (or initial RPN if there is no revision yet)",
+        "Each import is compared with the last one, so changed, new and removed items land in a change log with the date and who imported it",
+        "Added a reviewed check-off on the dashboard that feeds a review log",
+        "Wrote a user guide so the team can run it without me",
         "Facilitated Frame PFMEA meetings to identify and prioritize manufacturing risks"
       ],
       "results": [
@@ -277,7 +280,58 @@
         "PFMEA"
       ],
       "links": [],
-      "images": []
+      "images": [
+        {
+          "src": "images/rpn-dashboard.jpg",
+          "caption": "Dashboard layout, recreated with sample data (no Harley-Davidson data)"
+        },
+        {
+          "src": "images/rpn-history.jpg",
+          "caption": "Import history and change log, recreated with sample data"
+        }
+      ],
+      "metrics": [
+        {
+          "n": "10",
+          "l": "versions, from first draft to final"
+        },
+        {
+          "n": "2",
+          "l": "PFMEAs tracked in one workbook"
+        }
+      ],
+      "flow": [
+        {
+          "k": "Export",
+          "t": "PFMEA file",
+          "d": "from the PFMEA app"
+        },
+        {
+          "k": "Import",
+          "t": "One click",
+          "d": "name is recorded"
+        },
+        {
+          "k": "Compare",
+          "t": "Against last import",
+          "d": "changed, new, removed"
+        },
+        {
+          "k": "Rank",
+          "t": "Highest risk first",
+          "d": "revised RPN, then initial"
+        },
+        {
+          "k": "Review",
+          "t": "Check off items",
+          "d": "saved to a review log"
+        },
+        {
+          "k": "Act",
+          "t": "Team meeting",
+          "d": "work the top risks"
+        }
+      ]
     },
     {
       "id": "p-fsae",
@@ -480,8 +534,8 @@
       "links": [],
       "images": [
         {
-          "src": "images/nexus-globe.jpg",
-          "caption": "The 3D globe at the center of the command screen, marking the world's exchanges"
+          "src": "images/nexus-trade.jpg",
+          "caption": "Trade view: chart, pattern reading and order ticket (fictional stock, demo data)"
         }
       ],
       "flow": [
