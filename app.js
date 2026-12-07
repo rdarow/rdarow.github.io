@@ -42,7 +42,7 @@ function render() {
   var changed = r !== lastRoute;
   if (changed && r && !lastRoute) listScroll = y;
   if (p) root.replaceChildren(topbar(), projectPage(p), footer());
-  else root.replaceChildren.apply(root, [topbar(), hero(), aboutSec(), projectsSec(), experienceSec(), certsSec(), skillsSec(), leadershipSec(), footer(), ui.present ? presentView() : null].filter(Boolean));
+  else root.replaceChildren.apply(root, [topbar(), hero(), aboutSec(), projectsSec(), experienceSec(), certsSec(), skillsSec(), leadershipSec(), contactSec(), footer(), ui.present ? presentView() : null].filter(Boolean));
   lastRoute = r;
   if (!changed) jump(y);
   else if (p) { jump(0); document.title = p.title + " · " + state.profile.name; }
@@ -54,7 +54,7 @@ function render() {
   afterRender();
 }
 window.addEventListener("hashchange", function () { if (!state) return; legacyHash(); if (route() !== lastRoute) render(); });
-var SECTIONS = [["about", "My Story"], ["projects", "Projects"], ["experience", "Experience"], ["certifications", "Certifications"], ["skills", "Skills"], ["leadership", "Leadership"]];
+var SECTIONS = [["about", "My Story"], ["projects", "Projects"], ["experience", "Experience"], ["certifications", "Certifications"], ["skills", "Skills"], ["leadership", "Leadership"], ["contact", "Contact"]];
 function topbar() {
   return h("header", { class: "top" }, h("div", { class: "wrap" },
     h("a", { class: "mark", href: "#top" }, state.profile.name),
@@ -65,28 +65,37 @@ function topbar() {
       h("a", { class: "btn", href: "print.html?print=1" }, "⎙ Print / PDF"))),
     h("div", { class: "progress", "aria-hidden": "true" }));
 }
+function ext(url, label, cls) { return safeUrl(url) ? h("a", { class: cls || "btn", href: safeUrl(url), target: "_blank", rel: "noopener" }, label) : null; }
+function resumeLink(p) { return p.resume && imgSrc({ src: p.resume }) ? h("a", { class: "btn", href: p.resume, target: "_blank", rel: "noopener" }, "Résumé") : null; }
+var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);   // the "photo goes here" frame only shows in a local preview
 function hero() {
-  var p = state.profile;
+  var p = state.profile, photo = imgSrc({ src: p.photo });
   return h("div", { class: "hero", id: "top" }, h("div", { class: "wrap" },
-    h("span", { class: "crop tl", "aria-hidden": "true" }), h("span", { class: "crop tr", "aria-hidden": "true" }), h("span", { class: "crop bl", "aria-hidden": "true" }), h("span", { class: "crop br", "aria-hidden": "true" }),
+    ["tl", "tr", "bl", "br"].map(function (c) { return h("span", { class: "crop " + c, "aria-hidden": "true" }); }),
     h("div", null,
-      h("div", { class: "eyebrow" }, "Engineering Portfolio · " + p.degree + " · " + p.grad),
+      h("div", { class: "eyebrow" }, p.headline),
       h("h1", null, p.name),
+      h("div", { class: "dim", "aria-hidden": "true" }, h("span", null, [[state.projects, "projects"], [state.experience, "industry roles"], [state.certs, "certifications"]].map(function (x) { return String(x[0].length).padStart(2, "0") + " " + x[1]; }).join(" · "))),
       slogan(p.slogan),
-      h("div", { class: "dim", "aria-hidden": "true" }, h("span", null, String(state.projects.length).padStart(2, "0") + " projects · " + String(state.certs.length).padStart(2, "0") + " certifications · " + String(state.experience.length).padStart(2, "0") + " industry roles")),
-      h("div", { class: "headline" }, p.headline),
       h("p", { class: "summary" }, p.summary),
-      p.workAuth ? h("a", { class: "auth", href: "#about" }, h("span", { "aria-hidden": "true" }, "✓"), p.workAuth) : null,
-      h("div", { class: "contact" },
-        p.email ? h("a", { class: "addr", href: "mailto:" + p.email }, p.email) : null,
-        p.email ? h("button", { class: "btn small", onclick: function (e) { copy(p.email, e.currentTarget); } }, "Copy email") : null,
-        safeUrl(p.linkedin) ? h("a", { class: "btn small", href: safeUrl(p.linkedin), target: "_blank", rel: "noopener" }, "LinkedIn ↗") : null,
-        safeUrl(p.resume) ? h("a", { class: "btn small", href: safeUrl(p.resume), target: "_blank", rel: "noopener" }, "Résumé ↗") : (p.resume ? h("a", { class: "btn small", href: p.resume, target: "_blank" }, "Résumé (PDF)") : null))),
-    h("div", { class: "tblock", "aria-label": "Portfolio title block" },
-      tb("Drawn by", initials(p.name)), tb("Discipline", "Mechanical"),
-      tb("School", p.school, true),
-      tb("Projects", String(state.projects.length).padStart(2, "0")), tb("Grad", p.grad),
-      tb("Location", p.location), tb("Updated", fmtDate(state.updated)))));
+      h("div", { class: "contact" }, h("a", { class: "btn primary", href: "#projects" }, "See my work"), h("a", { class: "btn", href: "#contact" }, "Get in touch"), resumeLink(p), ext(p.linkedin, "LinkedIn ↗")),
+      p.workAuth ? h("a", { class: "auth", href: "#about" }, h("span", { "aria-hidden": "true" }, "✓"), p.workAuth) : null),
+    h("div", { class: "idcard" },
+      photo ? h("img", { class: "portrait", src: photo, alt: p.name }) : (LOCAL ? h("div", { class: "portrait empty" }, h("span", null, "Your photo goes here"), h("small", null, "Only visible in this preview")) : null),
+      h("div", { class: "tblock", "aria-label": "Portfolio title block" },
+        tb("Drawn by", initials(p.name)), tb("Graduating", p.grad), tb("Degree", p.degree, true), tb("School", p.school, true),
+        tb("Location", p.location), tb("Updated", fmtDate(state.updated))))));
+}
+function contactSec() {
+  var p = state.profile;
+  return h("section", { class: "block wrap" }, sectionHead("contact", "Contact", "Open a line"),
+    h("div", { class: "cta" },
+      h("div", null, h("h3", null, "Let's talk."), h("p", null, p.contact || "")),
+      h("div", { class: "cta-links" },
+        p.email ? h("a", { class: "cta-mail", href: "mailto:" + p.email }, p.email) : null,
+        h("div", { class: "contact" },
+          p.email ? h("button", { class: "btn", onclick: function (e) { copy(p.email, e.currentTarget); } }, "Copy email") : null,
+          ext(p.linkedin, "LinkedIn ↗"), resumeLink(p), h("a", { class: "btn", href: "print.html" }, "Printable portfolio")))));
 }
 /* Slogan: each line's last word is the keyword, set in the accent color. */
 function slogan(lines) {
@@ -102,7 +111,8 @@ function aboutSec() {
   var story = a.story || [];
   return h("section", { class: "block wrap" }, sectionHead("about", "My Story", "Who I am"),
     h("div", { class: "about rv", "data-rv": "about" },
-      h("div", { class: "about-story" }, story.map(function (t, i) { return h("p", { class: i ? null : "about-lead" }, t); })),
+      h("div", { class: "about-story" }, story.map(function (t, i) { return /^> /.test(t) ? h("blockquote", null, t.slice(2)) : h("p", { class: i ? null : "about-lead" }, t); }),
+        (a.photos || []).filter(imgSrc).length ? h("div", { class: "about-photos" }, a.photos.filter(imgSrc).map(fig)) : null),
       h("aside", { class: "about-side" },
         (a.eligibility || []).length ? h("div", { class: "elig" },
           h("div", { class: "elig-head" }, h("span", null, "Work eligibility"), h("span", { class: "elig-ok" }, "✓ No sponsorship needed")),
@@ -145,11 +155,53 @@ function featured() {
       h("div", { class: "feat-flag" }, h("span", null, "Featured"), h("span", { class: "kind" }, h("span", { class: "dot" }), k.label + " · " + dwg(p))),
       h("h3", null, h("a", { href: openLink(p) }, p.title)),
       h("p", { class: "feat-sum" }, p.summary),
-      (p.results || []).length ? h("div", null, h("div", { class: "lbl" }, "Key results"), h("ul", { class: "bul feat-res" }, p.results.slice(0, 3).map(function (x) { return h("li", null, x); }))) : null,
+      (p.metrics || []).length ? metrics(p) : (p.results || []).length ? h("div", null, h("div", { class: "lbl" }, "Key results"), h("ul", { class: "bul feat-res" }, p.results.slice(0, 3).map(function (x) { return h("li", null, x); }))) : null,
       tags(p.tools),
       h("div", { class: "feat-act" }, h("a", { class: "btn primary", href: openLink(p) }, "Open project →"),
         h("span", { class: "mono feat-meta" }, [p.org, p.dates].filter(Boolean).join(" · ")))),
-    h("a", { class: "feat-art", href: openLink(p), "aria-label": "Open " + p.title }, im ? h("img", { src: imgSrc(im), alt: im.caption || p.title }) : plate(p)));
+    p.demo === "pipe" ? h("div", { class: "feat-art has-demo" }, pipeDemo()) : h("a", { class: "feat-art", href: openLink(p), "aria-label": "Open " + p.title }, im ? h("img", { src: imgSrc(im), alt: im.caption || p.title }) : plate(p)),
+    flow(p));
+}
+function metrics(p) { return (p.metrics || []).length ? h("div", { class: "metrics" }, p.metrics.map(function (m) { return h("div", null, h("strong", null, m.n), h("span", null, m.l)); })) : null; }
+function flow(p) {
+  return (p.flow || []).length ? h("div", { class: "flow" }, h("div", { class: "lbl" }, "How it works"),
+    h("ol", null, p.flow.map(function (f) { return h("li", null, h("span", { class: "k" }, f.k), h("strong", null, f.t), h("span", { class: "d" }, f.d)); }))) : null;
+}
+/* Live version of the ME 410 calculator, Case A: water in a 10 mm pipe, wall held at 320 K, inlet 300 K.
+   Same equations and 300 K water properties as the project's hand-calculated case (0.010 kg/s, 5 m gives 311.39 K, 476.2 W). */
+function pipeCalc(m, L) {
+  var D = 0.01, Ts = 320, Ti = 300, mu = 0.000855, k = 0.613, cp = 4179, Pr = 5.83;
+  var Re = 4 * m / (Math.PI * D * mu), c = Math.PI * D * (3.66 * k / D) / (m * cp);
+  function T(x) { return Ts - (Ts - Ti) * Math.exp(-c * x); }
+  return { Re: Re, ok: Re < 2300, T: T, To: T(L), q: m * cp * (T(L) - Ti), xt: 0.05 * Re * Pr * D };
+}
+function pipeDemo() {
+  var uid = "pg" + Math.random().toString(36).slice(2, 8), stops = [];
+  for (var i = 0; i <= 8; i++) stops.push(svgEl("stop", { offset: i / 8 }));
+  var curve = svgEl("path", { class: "pd-curve" }), pipe = svgEl("rect", { x: 34, y: 18, width: 312, height: 30, fill: "url(#" + uid + ")", class: "pd-pipe" });
+  function txt(x, y, t, anchor) { var e = svgEl("text", { x: x, y: y, "text-anchor": anchor || "start" }); e.textContent = t; return e; }
+  var svg = svgEl("svg", { viewBox: "0 0 360 170", class: "pd-svg", "aria-hidden": "true" }, [
+    svgEl("defs", {}, [svgEl("linearGradient", { id: uid }, stops)]), pipe,
+    svgEl("line", { x1: 34, x2: 346, y1: 70, y2: 70, class: "pd-wall" }), svgEl("path", { d: "M34 62V150H346", class: "pd-axis" }), curve,
+    txt(30, 73, "320", "end"), txt(30, 153, "300", "end"), txt(346, 64, "wall 320 K", "end"), txt(34, 164, "inlet"), txt(346, 164, "outlet", "end")]);
+  var out = h("div", { class: "pd-out" }), note = h("div", { class: "pd-note", role: "status" });
+  function slider(label, min, max, step, val, fmt) {
+    var v = h("output", null), el = h("input", { type: "range", min: min, max: max, step: step, value: val, "aria-label": label, oninput: function () { v.textContent = fmt(+el.value); draw(); } });
+    v.textContent = fmt(val);
+    return { el: el, row: h("label", { class: "pd-row" }, h("span", null, label), el, v) };
+  }
+  var m = slider("Flow rate", 0.002, 0.018, 0.0005, 0.01, function (x) { return (x * 1000).toFixed(1) + " g/s"; }), L = slider("Pipe length", 1, 15, 0.5, 5, function (x) { return x.toFixed(1) + " m"; });
+  function draw() {
+    var len = +L.el.value, r = pipeCalc(+m.el.value, len), d = "";
+    stops.forEach(function (s, i) { var f = (r.T(len * i / 8) - 300) / 20; s.setAttribute("stop-color", r.ok ? "rgb(" + [28 + 204 * f, 86 + 6 * f, 201 - 160 * f].map(Math.round).join(",") + ")" : "#8e9aa5"); });
+    for (var i = 0; i <= 40; i++) d += (i ? "L" : "M") + (34 + 312 * i / 40).toFixed(1) + " " + (150 - 4 * (r.T(len * i / 40) - 300)).toFixed(1);
+    curve.setAttribute("d", r.ok ? d : "M0 0");
+    out.replaceChildren.apply(out, [["Reynolds no.", Math.round(r.Re)], ["Outlet temp", r.ok ? r.To.toFixed(1) + " K" : "—"], ["Heat rate", r.ok ? Math.round(r.q) + " W" : "—"]].map(function (x) { return h("div", null, h("span", null, x[0]), h("strong", null, x[1])); }));
+    note.className = "pd-note" + (!r.ok ? " stop" : len < r.xt ? " warn" : "");
+    note.textContent = !r.ok ? "Stopped: Re ≥ 2300, so the flow isn't laminar and these equations don't apply." : len < r.xt ? "Warning: pipe is shorter than the " + r.xt.toFixed(1) + " m thermal entry length, so this is approximate." : "Laminar and fully developed within the pipe.";
+  }
+  draw();
+  return h("div", { class: "pd" }, h("div", { class: "pd-head" }, h("span", null, "Try it"), h("span", null, "Water · 10 mm pipe")), svg, m.row, L.row, out, note);
 }
 /* Drawing-plate stand-in until the project has a photo or render. */
 function plate(p) {
@@ -297,7 +349,8 @@ function projectPage(p) {
           h("div", null, h("span", { class: "k" }, "Status"), h("span", { class: "v" }, h("span", { class: "status " + (p.status === "wip" ? "wip" : "done") }, p.status === "wip" ? "In progress" : "Complete"))),
           tb("Organization", p.org, true), tb("Role", p.role, true), tb("Dates", p.dates, true))))),
     h("div", { class: "wrap pp-body" },
-      h("div", { class: "pp-gallery" + (imgs.length === 1 ? " one" : "") }, imgs.length ? imgs.map(fig) : h("div", { class: "pp-plate" }, plate(p))),
+      h("div", { class: "pp-gallery" + (imgs.length === 1 ? " one" : "") }, imgs.length ? imgs.map(fig) : p.demo === "pipe" ? pipeDemo() : h("div", { class: "pp-plate" }, plate(p))),
+      metrics(p), flow(p),
       part("A", "Problem", h("p", null, p.problem)),
       part("B", "What I did", bullets(p.approach)),
       part("C", "Results", bullets(p.results)),
@@ -339,7 +392,8 @@ function experienceSec() {
   return h("section", { class: "block wrap" }, sectionHead("experience", "Experience", "Industry"),
     h("div", { class: "xp" }, state.experience.map(function (x) {
       return h("div", { class: "xp-item" }, h("div", { class: "xp-when" }, x.dates, h("br"), x.location),
-        h("div", null, h("h3", null, x.company), h("div", { class: "xp-role" }, x.role), bullets(x.bullets)));
+        h("div", null, h("h3", null, x.company), h("div", { class: "xp-role" }, x.role), bullets(x.bullets)),
+        x.metric ? h("div", { class: "xp-metric" }, h("strong", null, x.metric.n), h("span", null, x.metric.l)) : null);
     })));
 }
 function certsSec() {

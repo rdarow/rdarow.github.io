@@ -56,6 +56,14 @@ Your slogan is `"slogan"` inside `"profile"`, one line per item. The last word o
 
 To write it directly: open `portfolio.json` on GitHub, click the pencil ✎, edit the text between the quotes, then **Commit changes**. The site updates in about a minute.
 
+## Add your photo, résumé and result numbers
+
+- Portrait: upload it to `images/`, then set `"photo": "images/your-photo.jpg"` inside `"profile"`.
+- Résumé button: upload a PDF, then add `"resume": "resume.pdf"` inside `"profile"`. Anyone can open it, so leave your phone number and address off.
+- Story photos: add `{ "src": "images/x.jpg", "caption": "..." }` to `"photos"` inside `"about"`.
+- Pull quote in your story: start a paragraph with `> `.
+- Big numbers: a project can have `"metrics": [ { "n": "25", "l": "test inputs run" } ]`, and a job can have `"metric": { "n": "~300", "l": "..." }`.
+
 ## Choose the featured project
 
 The large panel at the top of Projects shows the project named in `"featured"` near the top of `portfolio.json`:

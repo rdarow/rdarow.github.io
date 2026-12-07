@@ -25,12 +25,16 @@
       "Built on Engineering.",
       "Focused on Innovation."
     ],
-    "workAuth": "U.S. citizen · No sponsorship needed"
+    "workAuth": "U.S. citizen · No sponsorship needed",
+    "photo": "",
+    "contact": "I graduate in May 2027 and I'm looking for engineering roles in manufacturing, quality and design. If you're hiring, or just want to talk about a project, reach out."
   },
   "about": {
     "story": [
-      "I was born in California, but I grew up in Bahrain. My family is Nigerian, and Bahrain was home from the time I was five. Somewhere along the way I got hooked on Transformers. Not just the action, but the idea that a machine that complicated could exist at all, with every part knowing exactly where to go. I wanted to build something like that, something that could change the world. Honestly, that's still why I do this.",
-      "Now I'm a mechanical engineering senior at Penn State Harrisburg, finishing in May 2027. I've always learned best by building. When I decided to learn Python, I didn't sign up for a course. I picked a real problem, a dashboard for manufacturing data, and figured it out as I went.",
+      "I was born in California, but I grew up in Bahrain. My family is Nigerian, and Bahrain was home from the time I was five.",
+      "Somewhere along the way I got hooked on Transformers. Not just the action, but the idea that a machine that complicated could exist at all, with every part knowing exactly where to go.",
+      "> I wanted to build something like that, something that could change the world.",
+      "Honestly, that's still why I do this. Now I'm a mechanical engineering senior at Penn State Harrisburg, finishing in May 2027. I've always learned best by building. When I decided to learn Python, I didn't sign up for a course. I picked a real problem, a dashboard for manufacturing data, and figured it out as I went.",
       "My first internships were back in Bahrain. I worked on copper tube production at Mueller Middle East, built websites at Syskode Technologies, and saw how a motorsport helmet goes from design to safety testing at Bell Helmets. Then came eight months at Harley-Davidson, where I reverse engineered fixtures, tracked down weld variation across 300 parts, and built the RPN tracker the team used in its PFMEA meetings. That's where a rule of mine really stuck: if I'm doing something twice, I build a tool for it.",
       "I care just as much about bringing people up with me. As vice president of our NSBE chapter, I help run a 30-member group and our outreach with local schools. And Atlas, the learn-to-code platform I'm building, exists because programming didn't come easy to me. I'm building the guide I wish I'd had.",
       "Outside of engineering, I'm into fashion, cars and staying in shape, and I'm usually in the middle of building something."
@@ -79,7 +83,8 @@
         "k": "United Kingdom",
         "v": "U.K. citizen"
       }
-    ]
+    ],
+    "photos": []
   },
   "projects": [
     {
@@ -142,7 +147,58 @@
         "AI-assisted development"
       ],
       "links": [],
-      "images": []
+      "images": [],
+      "demo": "pipe",
+      "metrics": [
+        {
+          "n": "≤ 0.01%",
+          "l": "off independent hand calculations"
+        },
+        {
+          "n": "25",
+          "l": "test inputs run"
+        },
+        {
+          "n": "11 / 11",
+          "l": "bad inputs stopped"
+        },
+        {
+          "n": "3",
+          "l": "bugs found and fixed"
+        }
+      ],
+      "flow": [
+        {
+          "k": "Input",
+          "t": "Pipe and fluid",
+          "d": "size, flow, properties"
+        },
+        {
+          "k": "Check",
+          "t": "Catch bad data",
+          "d": "units, NaN, mismatches"
+        },
+        {
+          "k": "Regime",
+          "t": "Reynolds number",
+          "d": "stops at Re ≥ 2300"
+        },
+        {
+          "k": "Correlate",
+          "t": "Nusselt → h",
+          "d": "3.66 or 4.36"
+        },
+        {
+          "k": "Solve",
+          "t": "Outlet and heat rate",
+          "d": "every step shown"
+        },
+        {
+          "k": "Verify",
+          "t": "Hand calculations",
+          "d": "two full cases"
+        }
+      ]
     },
     {
       "id": "p-rpn",
@@ -357,7 +413,11 @@
         "Performed Cut & Etch weld-quality analysis and corrected 2 weld maps to match robotic weld IDs",
         "Inspected welds from 16 frame and 12 fuel tank fixtures, determining repair requirements and supporting process improvements",
         "Created 3D CAD models of the Helix Touring fuel tank manufacturing sequence"
-      ]
+      ],
+      "metric": {
+        "n": "~300",
+        "l": "welded parts measured in a 6-week study"
+      }
     },
     {
       "id": "x-bell",
@@ -368,7 +428,11 @@
       "bullets": [
         "Rotated across design, engineering, production and quality supporting high-performance motorsport helmet manufacturing",
         "Worked hands-on with helmet production and quality control, learning how efficiency, quality and safety requirements shape engineering decisions"
-      ]
+      ],
+      "metric": {
+        "n": "4",
+        "l": "areas: design, engineering, production, quality"
+      }
     },
     {
       "id": "x-syskode",
