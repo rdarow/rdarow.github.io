@@ -7,6 +7,7 @@ Live at **https://rdarow.github.io**
 | `portfolio.json` | **All the content.** This is the only file you normally edit. |
 | `images/` | Photos, CAD renders, FEA plots. |
 | `index.html`, `app.js`, `styles.css` | The website. |
+| `rpn/` | The RPN Tracker app, at https://rdarow.github.io/rpn/ |
 | `print.html` | Printable version (Letter-size drawing sheets → Save as PDF). |
 
 ## Update it from your browser (no install)

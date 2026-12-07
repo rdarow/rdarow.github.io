@@ -343,7 +343,7 @@ function projectPage(p) {
           h("div", { class: "kind" }, h("span", { class: "dot" }), k.label + " · " + dwg(p)),
           h("h1", null, p.title),
           h("p", { class: "pp-lead" }, p.summary),
-          tags(p.tools)),
+          tags(p.tools), appBtn(p)),
         h("div", { class: "tblock" },
           tb("Dwg no", dwg(p)),
           h("div", null, h("span", { class: "k" }, "Status"), h("span", { class: "v" }, h("span", { class: "status " + (p.status === "wip" ? "wip" : "done") }, p.status === "wip" ? "In progress" : "Complete"))),
@@ -386,6 +386,8 @@ function detailCols(p) {
     h("div", null, h("h4", null, "Results"), h("ul", null, (p.results || []).map(function (a) { return h("li", null, a); }))));
 }
 function fig(im) { return h("figure", { class: "fig" }, h("a", { href: imgSrc(im), target: "_blank", rel: "noopener", title: "Open full size" }, h("img", { src: imgSrc(im), alt: im.caption || "Project image", loading: "lazy" })), im.caption ? h("figcaption", null, im.caption) : null); }
+/* "app": a folder in this site that holds a working program, such as "rpn/". */
+function appBtn(p) { return /^[a-z0-9-]+\/$/.test(p.app || "") ? h("a", { class: "btn primary pp-app", href: p.app }, "Open the app →") : null; }
 function linksRow(links) { var ok = (links || []).filter(function (l) { return safeUrl(l.url); }); return ok.length ? h("div", { class: "links" }, ok.map(function (l) { return h("a", { href: safeUrl(l.url), target: "_blank", rel: "noopener" }, (l.label || "Link") + " ↗"); })) : null; }
 function bullets(b) { return h("ul", { class: "bul" }, (b || []).map(function (x) { return h("li", null, x); })); }
 function experienceSec() {

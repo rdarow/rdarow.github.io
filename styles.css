@@ -438,3 +438,5 @@ details.more[open] summary::before{transform:rotate(180deg)}
 .pp-gallery .fig img{object-fit:contain;background:var(--surface)}
 .pp-gallery.one{grid-template-columns:minmax(0,860px)}
 .fig a{display:block;cursor:zoom-in}
+
+.pp-app{margin-top:18px;font-size:15px;padding:12px 18px}
