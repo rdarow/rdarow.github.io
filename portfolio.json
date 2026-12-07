@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05",
+  "updated": "2026-12-06",
   "featured": "p-me410",
   "profile": {
     "name": "Robert Arowojolu",
@@ -140,35 +140,6 @@
         "Internal convection",
         "Verification & validation",
         "AI-assisted development"
-      ],
-      "links": [],
-      "images": []
-    },
-    {
-      "id": "p-cap",
-      "title": "Weld Fixture Capability Study",
-      "kind": "m",
-      "org": "Harley-Davidson · York, PA",
-      "role": "Manufacturing Co-Op",
-      "dates": "2026",
-      "status": "done",
-      "summary": "A six-week capability study on about 300 welded components to find where parallelism variation came from across multiple fixtures.",
-      "problem": "Welded parts were failing gauge checks, but gauge results didn't always match the actual part condition. The team needed to know whether variation came from the fixtures, the process or the gauge.",
-      "approach": [
-        "Measured parallelism on ~300 welded components over 6 weeks",
-        "Compared results fixture by fixture to isolate sources of variation",
-        "Investigated mismatches between gauge failures and measured part condition",
-        "Ran Cut & Etch weld-quality analysis on sample welds"
-      ],
-      "results": [
-        "Gave the team fixture-level data on where variation originates",
-        "Corrected 2 weld maps so inspection locations match robotic weld IDs, improving traceability between robot weld operations and quality inspections"
-      ],
-      "tools": [
-        "Process capability",
-        "Gauge studies",
-        "Cut & Etch",
-        "Excel"
       ],
       "links": [],
       "images": []
