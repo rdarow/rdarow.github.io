@@ -42,7 +42,7 @@ function render() {
   var changed = r !== lastRoute;
   if (changed && r && !lastRoute) listScroll = y;
   if (p) root.replaceChildren(topbar(), projectPage(p), footer());
-  else root.replaceChildren(topbar(), hero(), aboutSec(), projectsSec(), experienceSec(), certsSec(), skillsSec(), leadershipSec(), footer(), ui.present ? presentView() : null);
+  else root.replaceChildren.apply(root, [topbar(), hero(), aboutSec(), projectsSec(), experienceSec(), certsSec(), skillsSec(), leadershipSec(), footer(), ui.present ? presentView() : null].filter(Boolean));
   lastRoute = r;
   if (!changed) jump(y);
   else if (p) { jump(0); document.title = p.title + " · " + state.profile.name; }
