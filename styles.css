@@ -439,4 +439,4 @@ details.more[open] summary::before{transform:rotate(180deg)}
 .pp-gallery.one{grid-template-columns:minmax(0,860px)}
 .fig a{display:block;cursor:zoom-in}
 
-.pp-app{margin-top:18px;font-size:15px;padding:12px 18px}
+.pp-app{justify-self:start;align-self:flex-start;width:fit-content;margin-top:18px;font-size:15px;padding:12px 18px}

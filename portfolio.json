@@ -258,7 +258,7 @@
       "kind": "m",
       "org": "Harley-Davidson · York, PA",
       "role": "Manufacturing Co-Op",
-      "dates": "Jun – Dec 2026",
+      "dates": "Jun – Aug 2026 · Web app Dec 2026",
       "status": "done",
       "summary": "A working web app that imports a PFMEA, ranks every risk by RPN, and tracks what changed and what the team has reviewed. It began as the Excel tracker from my Harley-Davidson co-op.",
       "problem": "The Frame PFMEA team needed one place to track Severity, Occurrence and Detection ratings and see which failure modes to address first.",
