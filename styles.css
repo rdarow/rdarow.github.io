@@ -435,3 +435,6 @@ details.more[open] summary::before{transform:rotate(180deg)}
 .pd-row{grid-template-columns:84px minmax(0,1fr) 72px}.pd-row output{white-space:nowrap}
 @media (max-width:1020px){.nav{display:none}.top .actions{margin-left:auto}}
 @media (max-width:820px){.top .actions{margin-left:0}}
+.pp-gallery .fig img{object-fit:contain;background:var(--surface)}
+.pp-gallery.one{grid-template-columns:minmax(0,860px)}
+.fig a{display:block;cursor:zoom-in}

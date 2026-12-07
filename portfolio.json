@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06",
+  "updated": "2026-12-07",
   "featured": "p-me410",
   "profile": {
     "name": "Robert Arowojolu",
@@ -99,22 +99,74 @@
       "problem": "Rooftop and urban wind is gusty and changes direction constantly, which conventional horizontal-axis turbines handle poorly. The goal is a residential turbine that captures that energy, survives the loading and can be built at reasonable cost.",
       "approach": [
         "Modeled the rotor in QBlade to tune airfoil geometry, solidity and tip-speed ratio",
+        "Compared blade count, chord and solidity on an example rotor with an AI-assisted Python streamtube model, checked against published limits such as Betz",
         "Ran structural FEA on aerodynamic and centrifugal loads and checked fatigue life",
         "Generated concepts and scored them with a concept-selection rubric",
         "Building a scaled prototype for wind-tunnel testing"
       ],
       "results": [
+        "The streamtube model showed solidity drives the trade-off: low solidity holds efficiency at higher speeds, high solidity gives more torque at low speed",
+        "Its power numbers are optimistic for a rotor this small (no strut drag, tip losses or dynamic stall), so it ranks designs and doesn't predict output",
         "Wind-tunnel plan compares measured power, torque and vibration against simulation predictions",
         "Test results will be added once the prototype runs"
       ],
       "tools": [
         "QBlade",
+        "Python",
         "FEA",
         "SolidWorks",
         "Concept selection"
       ],
       "links": [],
-      "images": []
+      "images": [
+        {
+          "src": "images/vawt-cp-curves.jpg",
+          "caption": "Streamtube model output for an example rotor (prediction, not test data)"
+        }
+      ],
+      "metrics": [
+        {
+          "n": "5",
+          "l": "example rotor designs compared"
+        },
+        {
+          "n": "62",
+          "l": "automated checks passing on the model"
+        }
+      ],
+      "flowTitle": "How the rotor model works",
+      "flow": [
+        {
+          "k": "Input",
+          "t": "Rotor and wind",
+          "d": "blades, chord, radius, speed"
+        },
+        {
+          "k": "Airfoil",
+          "t": "Lift and drag",
+          "d": "NACA 0018, with stall"
+        },
+        {
+          "k": "Split",
+          "t": "Streamtubes",
+          "d": "upwind and downwind halves"
+        },
+        {
+          "k": "Solve",
+          "t": "Balance the forces",
+          "d": "iterate until they agree"
+        },
+        {
+          "k": "Output",
+          "t": "Cp curve",
+          "d": "power, torque, rpm"
+        },
+        {
+          "k": "Compare",
+          "t": "Rank designs",
+          "d": "one change at a time"
+        }
+      ]
     },
     {
       "id": "p-me410",
@@ -256,22 +308,26 @@
     },
     {
       "id": "p-spc",
-      "title": "SPC Quality Dashboard",
+      "title": "Lachesis: SPC Quality Dashboard",
       "kind": "s",
       "org": "Personal project",
       "role": "Developer",
-      "dates": "Nov 2026 – Present",
-      "status": "wip",
-      "summary": "A Python web dashboard that turns raw measurement CSVs into control charts and capability indices, the analysis I did by hand during my co-op.",
+      "dates": "Nov – Dec 2026",
+      "status": "done",
+      "summary": "A Python dashboard that takes raw measurements, checks whether the process is stable, and only then reports capability. It's the kind of analysis I did by hand during my co-op.",
       "problem": "Capability studies mean a lot of repetitive spreadsheet work. I wanted a tool that takes measurement data and produces the charts and indices a quality engineer needs.",
       "approach": [
-        "Analysis engine in Python (pandas, NumPy) kept separate from the user interface",
-        "Streamlit interface with CSV upload, summary statistics and histograms with spec limits",
-        "I-MR control charts and Cp, Cpk, Pp, Ppk calculations",
-        "Unit tests with pytest"
+        "Kept the analysis engine (pandas, NumPy) separate from the Streamlit interface so every calculation can be tested",
+        "CSV and Excel upload that counts and reports bad entries and never drops them silently",
+        "I-MR control charts with Western Electric run rules, plus three outlier methods",
+        "Cp, Cpk, Pp and Ppk with a warning when the gap between them points to a shift or drift",
+        "Plain-language verdict with HTML, Excel and CSV exports",
+        "Every push is linted and tested on GitHub against the oldest and newest supported libraries"
       ],
       "results": [
-        "In progress: MVP covers upload, stats, histogram, I-MR chart and capability indices"
+        "Version 1.0 finished, with all planned milestones complete",
+        "On 200 synthetic shaft diameters with a +0.02 mm shift added at part 121, the run rules flagged it at part 123, before any of the shifted parts crossed a control limit",
+        "Cpk 1.21 against Ppk 0.78 on the same data shows what that shift costs"
       ],
       "tools": [
         "Python",
@@ -282,7 +338,62 @@
         "pytest"
       ],
       "links": [],
-      "images": []
+      "images": [
+        {
+          "src": "images/lachesis-dashboard.jpg",
+          "caption": "Verdict and key numbers first, detail in tabs (synthetic data)"
+        },
+        {
+          "src": "images/lachesis-control-chart.jpg",
+          "caption": "I-MR chart: the run rules catch the shift after part 120"
+        }
+      ],
+      "metrics": [
+        {
+          "n": "156",
+          "l": "automated tests passing"
+        },
+        {
+          "n": "2 parts",
+          "l": "after the shift began, it was flagged"
+        },
+        {
+          "n": "1.21 / 0.78",
+          "l": "Cpk vs Ppk on the shifted sample"
+        }
+      ],
+      "flow": [
+        {
+          "k": "Upload",
+          "t": "CSV or Excel",
+          "d": "pick the column and specs"
+        },
+        {
+          "k": "Validate",
+          "t": "Check the data",
+          "d": "bad entries counted"
+        },
+        {
+          "k": "Stability",
+          "t": "I-MR chart",
+          "d": "run rules and outliers"
+        },
+        {
+          "k": "Capability",
+          "t": "Cp, Cpk, Pp, Ppk",
+          "d": "within vs overall spread"
+        },
+        {
+          "k": "Verdict",
+          "t": "Plain-language findings",
+          "d": "OK, review or act"
+        },
+        {
+          "k": "Export",
+          "t": "Share the report",
+          "d": "HTML, Excel, CSV"
+        }
+      ]
     },
     {
       "id": "p-ev",
@@ -367,7 +478,44 @@
         "Claude API"
       ],
       "links": [],
-      "images": []
+      "images": [
+        {
+          "src": "images/nexus-globe.jpg",
+          "caption": "The 3D globe at the center of the command screen, marking the world's exchanges"
+        }
+      ],
+      "flow": [
+        {
+          "k": "Scout",
+          "t": "Gather headlines",
+          "d": "market news feed"
+        },
+        {
+          "k": "Oracle",
+          "t": "Judge the impact",
+          "d": "which stocks, up or down"
+        },
+        {
+          "k": "Radar",
+          "t": "Rank stocks",
+          "d": "momentum plus news"
+        },
+        {
+          "k": "Strategist",
+          "t": "Propose a trade",
+          "d": "with reason and confidence"
+        },
+        {
+          "k": "Sentinel",
+          "t": "Check the risk",
+          "d": "size and daily limits"
+        },
+        {
+          "k": "Executor",
+          "t": "Place the order",
+          "d": "on approval or autopilot"
+        }
+      ]
     },
     {
       "id": "p-atlas",
@@ -396,7 +544,58 @@
         "Claude API"
       ],
       "links": [],
-      "images": []
+      "images": [
+        {
+          "src": "images/atlas-visualizer.jpg",
+          "caption": "Stepping through a loop and watching the variables change"
+        },
+        {
+          "src": "images/atlas-home.jpg",
+          "caption": "Home screen: lessons, typing practice and progress"
+        }
+      ],
+      "metrics": [
+        {
+          "n": "10",
+          "l": "Python lessons, plus a guided project"
+        },
+        {
+          "n": "6",
+          "l": "AI help levels, from off to collaborative"
+        }
+      ],
+      "flow": [
+        {
+          "k": "Learn",
+          "t": "One concept",
+          "d": "example and common mistakes"
+        },
+        {
+          "k": "Write",
+          "t": "Real editor",
+          "d": "Python in the browser"
+        },
+        {
+          "k": "Run",
+          "t": "See what happens",
+          "d": "errors in plain language"
+        },
+        {
+          "k": "Step",
+          "t": "Line by line",
+          "d": "watch each variable"
+        },
+        {
+          "k": "Ask",
+          "t": "AI tutor",
+          "d": "hints before answers"
+        },
+        {
+          "k": "Check",
+          "t": "Graded exercise",
+          "d": "then a checkpoint"
+        }
+      ]
     }
   ],
   "experience": [

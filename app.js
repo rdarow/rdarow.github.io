@@ -164,7 +164,7 @@ function featured() {
 }
 function metrics(p) { return (p.metrics || []).length ? h("div", { class: "metrics" }, p.metrics.map(function (m) { return h("div", null, h("strong", null, m.n), h("span", null, m.l)); })) : null; }
 function flow(p) {
-  return (p.flow || []).length ? h("div", { class: "flow" }, h("div", { class: "lbl" }, "How it works"),
+  return (p.flow || []).length ? h("div", { class: "flow" }, h("div", { class: "lbl" }, p.flowTitle || "How it works"),
     h("ol", null, p.flow.map(function (f) { return h("li", null, h("span", { class: "k" }, f.k), h("strong", null, f.t), h("span", { class: "d" }, f.d)); }))) : null;
 }
 /* Live version of the ME 410 calculator, Case A: water in a 10 mm pipe, wall held at 320 K, inlet 300 K.
@@ -385,7 +385,7 @@ function detailCols(p) {
     h("div", null, h("h4", null, "What I did"), h("ul", null, (p.approach || []).map(function (a) { return h("li", null, a); }))),
     h("div", null, h("h4", null, "Results"), h("ul", null, (p.results || []).map(function (a) { return h("li", null, a); }))));
 }
-function fig(im) { return h("figure", { class: "fig" }, h("img", { src: imgSrc(im), alt: im.caption || "Project image", loading: "lazy" }), im.caption ? h("figcaption", null, im.caption) : null); }
+function fig(im) { return h("figure", { class: "fig" }, h("a", { href: imgSrc(im), target: "_blank", rel: "noopener", title: "Open full size" }, h("img", { src: imgSrc(im), alt: im.caption || "Project image", loading: "lazy" })), im.caption ? h("figcaption", null, im.caption) : null); }
 function linksRow(links) { var ok = (links || []).filter(function (l) { return safeUrl(l.url); }); return ok.length ? h("div", { class: "links" }, ok.map(function (l) { return h("a", { href: safeUrl(l.url), target: "_blank", rel: "noopener" }, (l.label || "Link") + " ↗"); })) : null; }
 function bullets(b) { return h("ul", { class: "bul" }, (b || []).map(function (x) { return h("li", null, x); })); }
 function experienceSec() {
