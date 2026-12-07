@@ -35,6 +35,7 @@
     });
   }
   function log(b, c, by, file, at) {
+    R.setCut(b.cut);
     c.changes.forEach(function (x) { x.at = at; x.by = by; x.via = "import"; });
     b.changes = c.changes.concat(b.changes).slice(0, 3000);
     b.imports.unshift(Object.assign({ at: at, by: by, file: file, added: c.added, changed: c.changed, removed: c.removed }, R.stats(b.items)));
@@ -48,13 +49,16 @@
     var D = function (v) { return Number.isFinite(v) && Math.abs(v) < 8e15 ? v : 0; };
     var S = function (v) { if (!v || typeof v !== "object") return null; var o = {}; ["s", "o", "d", "sr", "or", "dr", "rpni", "rpnr"].forEach(function (k) { o[k] = N(v[k]); }); return o; };
     var boards = L(d.boards).map(function (b) {
-      return { id: T(b.id) || R.uid(), name: T(b.name) || "PFMEA", demo: !!b.demo,
+      return { id: T(b.id) || R.uid(), name: T(b.name) || "PFMEA", demo: !!b.demo, cut: R.goodCut(b.cut),
         items: L(b.items).map(function (x) { var it = { id: T(x.id) || R.uid(), edited: !!x.edited, src: x.src === "app" ? "app" : "", rpni: R.posNum(x.rpni), rpnr: R.posNum(x.rpnr) }; R.TEXT.forEach(function (f) { it[f] = T(x[f]); }); R.RATINGS.forEach(function (f) { it[f] = R.rating(x[f]); }); return it; }),
         imports: L(b.imports).map(function (x) { var o = { at: D(x.at), by: T(x.by), file: T(x.file) }; ["added", "changed", "removed", "total", "crit", "high", "avg"].forEach(function (k) { o[k] = N(x[k]); }); return o; }),
         changes: L(b.changes).map(function (x) { return { type: /^(new|changed|removed)$/.test(x.type) ? x.type : "changed", itemId: T(x.itemId), fn: T(x.fn), mode: T(x.mode), cause: T(x.cause), a: S(x.a), b: S(x.b), at: D(x.at), by: T(x.by), via: T(x.via) }; }),
         reviews: L(b.reviews).map(function (x) { return { itemId: T(x.itemId), at: D(x.at), by: T(x.by), fn: T(x.fn), mode: T(x.mode), cause: T(x.cause), rpn: N(x.rpn) }; }) };
     });
-    return boards.length ? { v: 1, user: T(d.user), active: T(d.active), boards: boards } : null;
+    var layouts = L(d.layouts).filter(function (l) { return typeof l.sig === "string" && l.sig && [1, 2, 3].includes(l.depth) && l.map && typeof l.map === "object"; }).map(function (l) {
+      var m = {}; R.ORDER.forEach(function (f) { var c = l.map[f]; if (Array.isArray(c) && c.length && c.every(function (n) { return Number.isInteger(n) && n >= 0 && n < 17000; })) m[f] = c; }); return { sig: l.sig, depth: l.depth, map: m };
+    }).filter(function (l) { return R.ready(l.map); });
+    return boards.length ? { v: 1, layouts: layouts, user: T(d.user), active: T(d.active), boards: boards } : null;
   }
   function load() { var s = null; try { s = clean(JSON.parse(localStorage.getItem(KEY))); } catch (e) {} state = s || { v: 1, user: "", active: "", boards: seed() }; }
   function save() {
@@ -82,38 +86,75 @@
   function pick(accept, fn) { var i = h("input", { type: "file", accept: accept, hidden: true, onchange: function () { if (i.files[0]) fn(i.files[0]); i.remove(); } }); document.body.append(i); i.click(); }
   function startImport() { pick(".xlsx,.xlsm,.csv,.tsv", importFile); }
   async function importFile(file) {
-    var found; try { found = await R.readFile(file); } catch (e) { return notice("Couldn't import that file", e.message || "The file could not be read."); }
+    var found; try { found = await R.readFile(file, state.layouts); } catch (e) { return notice("Couldn't import that file", e.message || "The file could not be read."); }
     var mine = state.boards.filter(function (b) { return !b.demo; }), cur = board();
     var who = h("input", { id: "who", value: state.user, placeholder: "J. Smith", maxlength: 60, required: true, autocomplete: "off" });
     var to = h("select", { id: "to", onchange: draw }, mine.map(function (b) { return h("option", { value: b.id }, "Update " + b.name); }), h("option", { value: "" }, "New PFMEA"));
     to.value = cur.demo ? "" : cur.id;
     var nm = h("input", { id: "bn", value: file.name.replace(/\.\w+$/, ""), maxlength: 60 }), nmRow = h("div", null, h("label", { for: "bn" }, "PFMEA name"), nm);
-    var sh = h("select", { id: "sh", onchange: draw }, found.map(function (f, i) { return h("option", { value: i }, f.sheet + " (" + plural(f.items.length, "item") + ")"); })), out = h("div", { class: "preview" });
+    var sh = h("select", { id: "sh", onchange: cols }, found.map(function (f, i) { return h("option", { value: i }, f.data.name + (f.n ? " (" + plural(f.n, "item") + ")" : "")); })), out = h("div", { class: "preview" }), colBox = h("div", { class: "cols" }), result;
     function target() { return state.boards.find(function (b) { return b.id === to.value; }); }
+    function cols() {                                       // every matched column is shown and can be changed
+      var f = found[+sh.value], hd = f.head, wasOpen = !!colBox.querySelector("details[open]"), names = R.columns(f.data, hd.row, hd.depth);
+      (f.data.rows.slice(hd.row + hd.depth, hd.row + hd.depth + 30)).forEach(function (row) { while (row && names.length < Math.min(row.length, 300)) names.push([]); });
+      function col(i) { var a = "", n = i + 1; while (n) { a = String.fromCharCode(65 + (n - 1) % 26) + a; n = Math.floor((n - 1) / 26); } var t = names[i].slice().reverse().join(" / ").replace(/\s+/g, " "); return a + (t ? ": " + (t.length > 46 ? t.slice(0, 46) + "…" : t) : " (no title)"); }
+      function pickCol(label, k, at) {
+        var cur = (hd.map[k] || [])[at || 0], id = "c-" + k + (at || 0);
+        return h("div", null, h("label", { for: id }, label), h("select", { id: id, class: cur == null ? "unset" : "", onchange: function (e) {
+          var m = Object.assign({}, hd.map), list = (m[k] || []).slice(); if (e.target.value === "") list.splice(at || 0, 1); else list[Math.min(at || 0, list.length)] = +e.target.value;
+          if (list.length) m[k] = list; else delete m[k];
+          f.head = { row: hd.row, depth: hd.depth, map: m, edited: true }; cols(); var el = document.getElementById(id); if (el) el.focus();
+        } }, h("option", { value: "" }, "Not in this file"), names.map(function (n, i) { return h("option", { value: i, selected: i === cur }, col(i)); })));
+      }
+      function reHead(row, depth) { row = Math.max(0, Math.min(row || 0, 59, f.data.rows.length - 1)); f.head = Object.assign(R.guess(f.data, row, depth), { edited: true }); cols(); }
+      colBox.replaceChildren(h("h3", null, "Check the columns"), h("p", { class: "hint" }, hd.saved ? "Using the columns you matched last time." : "Matched from the file's headers. Change any that are wrong."),
+        h("div", { class: "cgrid" }, pickCol("Failure mode", "mode"), pickCol("Cause", "cause")),
+        h("div", { class: "cgrid four" }, pickCol("Severity", "s"), pickCol("Occurrence", "o"), pickCol("Detection", "d"), pickCol("RPN", "rpni"), pickCol("Revised severity", "sr"), pickCol("Revised occurrence", "or"), pickCol("Revised detection", "dr"), pickCol("Revised RPN", "rpnr")),
+        h("details", { open: wasOpen }, h("summary", null, "Other columns and header rows"),
+          h("div", { class: "cgrid" }, h("div", null, h("label", { for: "hr" }, "Header starts on row"), h("input", { id: "hr", type: "number", min: 1, max: 60, value: hd.row + 1, onchange: function (e) { reHead(Math.round(e.target.value) - 1, hd.depth); } })), h("div", null, h("label", { for: "hd" }, "Header rows"), h("select", { id: "hd", onchange: function (e) { reHead(hd.row, +e.target.value); } }, [1, 2, 3].map(function (n) { return h("option", { value: n, selected: n === hd.depth }, n); }))),
+            pickCol("Process step", "fn"), pickCol("Effect", "effect"), pickCol("Controls", "controls"), pickCol("More controls", "controls", 1), pickCol("Control type", "ctype"), pickCol("Class", "cls"), pickCol("Recommended action", "action"), pickCol("Responsible", "resp"), pickCol("Planned completion", "plan"), pickCol("Actions taken", "taken"), pickCol("Completed", "actual"))));
+      draw();
+    }
     function draw() {
-      var f = found[+sh.value], b = target(), c = R.compare(b ? b.items : [], f.items), w = f.warn, notes = [];
+      var f = found[+sh.value], m = f.head.map, b = target(), p = result = R.parse(f.data, f.head), w = p.warn, notes = [], used = {}, twice = false;
       nmRow.hidden = !!b;
+      Object.keys(m).forEach(function (k) { m[k].forEach(function (c) { twice = twice || used[c]; used[c] = true; }); });
+      p.stop = !p.ok ? "Choose the Failure mode column, plus Severity, Occurrence and Detection, or RPN." : twice ? "The same column is chosen twice. Change one of them." : !p.items.length ? "No items found with these columns. Check them, or the header row." : "";
+      if (p.stop) return out.replaceChildren(h("p", { class: "stop" }, p.stop));
+      var c = R.compare(b ? b.items : [], p.items), revSet = ["sr", "or", "dr"].filter(function (k) { return m[k]; }).length;
+      if (revSet < 3 && !m.rpnr) notes.push(h("b", null, (revSet ? "Revised ratings are incomplete" : "No revised ratings found") + ", so items rank by initial RPN. If the file has them, choose those columns above."));
+      if (R.columns(f.data, f.head.row, f.head.depth).some(function (t) { return t.some(function (x) { return /action priority|^\W*(pfmea )?ap\W*$/i.test(x); }); })) notes.push("This file uses Action Priority. The app ranks by RPN instead, so the order may differ.");
+      if (!m.cause) notes.push("No cause column, so items are matched by process step and failure mode.");
       if (w.mismatch) notes.push(plural(w.mismatch, "item") + " where the file's RPN doesn't equal S × O × D. The app uses S × O × D.");
       if (w.bad) notes.push(plural(w.bad, "rating") + " outside 1 to 10, left blank.");
       if (w.unrated) notes.push(plural(w.unrated, "item") + " with no full rating, listed last.");
       if (w.dup) notes.push(plural(w.dup, "exact duplicate") + " skipped.");
       if (c.overwritten) notes.push(plural(c.overwritten, "item") + " you edited here will take the file's values.");
       if (c.kept) notes.push(plural(c.kept, "item") + " you added here will stay.");
-      out.replaceChildren(h("div", { class: "nums" }, [[f.items.length, "in file"], [c.added, "new"], [c.changed, "changed"], [c.removed, "removed"]].map(function (x) { return h("div", null, h("b", null, x[0]), x[1]); })), notes.length ? h("ul", null, notes.map(function (n) { return h("li", null, n); })) : "");
+      out.replaceChildren(h("div", { class: "nums" }, [[p.items.length, "in file"], [c.added, "new"], [c.changed, "changed"], [c.removed, "removed"]].map(function (x) { return h("div", null, h("b", null, x[0]), x[1]); })), notes.length ? h("ul", null, notes.map(function (n) { return h("li", null, n); })) : "");
     }
-    draw();
-    dialog("Import " + file.name, [h("label", { for: "who" }, "Your first initial and last name"), who, mine.length ? [h("label", { for: "to" }, "Import into"), to] : null, nmRow, found.length > 1 ? [h("label", { for: "sh" }, "Sheet"), sh] : null, out], "Import", function () {
+    cols();
+    dialog("Import " + file.name, [h("div", { class: "cgrid" }, h("div", null, h("label", { for: "who" }, "Your first initial and last name"), who), mine.length ? h("div", null, h("label", { for: "to" }, "Import into"), to) : null, nmRow, found.length > 1 ? h("div", null, h("label", { for: "sh" }, "Sheet"), sh) : null), colBox, out], "Import", function () {
       if (!who.value.trim()) return false;
+      if (result.stop) { out.scrollIntoView({ block: "center" }); return false; }
       undoable("Imported " + file.name, function () {
-        var b = target(), f = found[+sh.value]; state.user = who.value.trim();
+        var b = target(), f = found[+sh.value], hd = f.head; state.user = who.value.trim();
+        if (hd.edited) { var sig = R.signature(f.data, hd.row, hd.depth); if (sig) state.layouts = [{ sig: sig, depth: hd.depth, map: hd.map }].concat((state.layouts || []).filter(function (l) { return l.sig !== sig; })).slice(0, 20); }
         if (!b) { b = newBoard(nm.value.trim() || "PFMEA"); state.boards.unshift(b); }
-        var c = R.compare(b.items, f.items); b.items = c.items; log(b, c, state.user, file.name, Date.now());
+        var c = R.compare(b.items, result.items); b.items = c.items; log(b, c, state.user, file.name, Date.now());
         state.active = b.id; ui = { view: "dash", q: "", band: "", rev: "", cell: null, step: "" };
       });
-    });
+    }, "imp");
   }
   function notice(t, m) { var d = h("dialog", { "aria-label": t }, h("h2", null, t), h("p", null, m), h("div", { class: "row end" }, btn("OK", function () { d.close(); }, "primary"))); d.addEventListener("close", function () { d.remove(); }); document.body.append(d); d.showModal(); }
   function nameDialog(title, val, ok, fn) { var i = h("input", { id: "pn", value: val, maxlength: 60, required: true, autocomplete: "off" }); dialog(title, [h("label", { for: "pn" }, "Name"), i], ok, function () { if (!i.value.trim()) return false; fn(i.value.trim()); }); }
+  function cutoffs() {
+    var b = board(), c = R.cut(), err = h("p", { class: "stop", role: "alert" }), hi = h("input", { id: "ch", type: "number", min: 1, max: 999, step: 1, value: c.high, required: true }), cr = h("input", { id: "cc", type: "number", min: 2, max: 1000, step: 1, value: c.crit, required: true });
+    dialog("Risk cutoffs for " + b.name, [h("div", { class: "pair" }, h("div", null, h("label", { for: "ch" }, "High starts at RPN"), hi), h("div", null, h("label", { for: "cc" }, "Critical starts at RPN"), cr)), err], "Save cutoffs", function () {
+      var n = R.goodCut({ high: Number(hi.value), crit: Number(cr.value) }); if (!n) { err.textContent = "Critical has to be higher than High."; return false; }
+      undoable("Cutoffs saved", function () { b.cut = n; });
+    });
+  }
   function restore() {
     pick(".json", async function (f) {
       var d = null; try { d = clean(JSON.parse(await f.text())); } catch (e) {}
@@ -127,6 +168,7 @@
     m.append(h("div", null,
       it("New blank PFMEA", function () { nameDialog("New PFMEA", "", "Create", function (n) { var x = newBoard(n); state.boards.unshift(x); state.active = x.id; ui.view = "dash"; save(); }); }),
       it("Rename this PFMEA", function () { nameDialog("Rename PFMEA", b.name, "Rename", function (n) { b.name = n; save(); }); }),
+      it("Risk cutoffs", cutoffs),
       it("Delete this PFMEA", function () { dialog("Delete " + b.name + "?", h("p", null, "Its items, change log and reviews go with it."), "Delete", function () { undoable(b.name + " deleted", function () { state.boards = state.boards.filter(function (x) { return x !== b; }); if (!state.boards.length) state.boards = [newBoard("My PFMEA")]; state.active = state.boards[0].id; }); }); }),
       h("hr"), it("Export to CSV", function () { download(fname(b) + ".csv", R.toCsv(b.items), "text/csv"); }), it("Print this view", function () { print(); }),
       h("hr"), it("Back up everything", function () { download("rpn-tracker-backup-" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify(state), "application/json"); }), it("Restore a backup", restore), it("Switch light / dark", theme)));
@@ -158,7 +200,7 @@
         h("div", { class: "next-l" }, h("div", { class: "lbl" }, "Review next"), h("h1", null, next.mode), h("p", null, [next.fn, next.cause].filter(Boolean).join(" · ")), next.action ? h("p", { class: "act" }, h("b", null, "Recommended: "), next.action) : null, h("div", { class: "row" }, tick(b, next), btn("Open details", function () { details(b, next.id, open.map(function (x) { return x.id; })); }))),
         h("div", { class: "next-r" }, gauges(next), h("div", { class: "big" }, h("strong", null, n), badge(n)))] : h("div", null, h("div", { class: "lbl" }, "Review next"), h("h1", null, "Every rated item is reviewed"), h("p", null, "Import the next revision to see what changed."))),
       h("section", { class: "kpis" },
-        kpi(st.crit, "Critical", "RPN 200 or more", "crit", function () { go("items", { band: "crit" }); }), kpi(st.high, "High", "RPN 100 to 199", "high", function () { go("items", { band: "high" }); }),
+        kpi(st.crit, "Critical", "RPN " + R.cut().crit + " or more", "crit", function () { go("items", { band: "crit" }); }), kpi(st.high, "High", "RPN " + R.cut().high + " to " + (R.cut().crit - 1), "high", function () { go("items", { band: "high" }); }),
         kpi(st.avg == null ? "–" : st.avg, "Average RPN", plural(st.total, "item")), kpi(st.cut == null ? "–" : (st.cut < 0 ? "+" : "") + Math.abs(st.cut) + "%", st.cut < 0 ? "Risk added" : "Risk reduced", plural(st.revised, "revised item")),
         h("div", { class: "kpi wide" }, h("div", { class: "prog-t" }, h("b", null, done + " of " + items.length), " reviewed"), h("progress", { max: items.length, value: done, "aria-label": "Items reviewed" })))),
       h("div", { class: "two" }, ladder(b, items), h("div", { class: "stack" }, matrix(b), latest(b)))];
@@ -166,14 +208,14 @@
   function kpi(n, t, d, c, fn) { return h(fn ? "button" : "div", { class: "kpi " + (c || ""), type: fn ? "button" : null, onclick: fn }, h("strong", null, n), h("span", { class: "t" }, c ? h("i", { "aria-hidden": "true" }, MARK[c]) : null, t), h("span", { class: "d" }, d)); }
   function ladder(b, items) {
     var top = items.filter(function (it) { return R.current(it) != null; }).slice(0, 12), ids = items.map(function (x) { return x.id; });
-    var max = Math.max(200, Math.ceil(Math.max.apply(0, top.map(function (it) { return Math.max(R.current(it), R.initial(it) || 0); }).concat(0)) / 100) * 100), p = function (n) { return n / max * 100 + "%"; };
-    var ticks = []; for (var t = 0; t <= max; t += max > 500 ? 200 : 100) ticks.push(t);
+    var k = R.cut(), max = Math.max(k.crit, Math.ceil(Math.max.apply(0, top.map(function (it) { return Math.max(R.current(it), R.initial(it) || 0); }).concat(0)) / 100) * 100), p = function (n) { return n / max * 100 + "%"; };
+    var ticks = [0, k.high, k.crit, max].filter(function (t, i, a) { return i === 0 || (i === 3 ? t - a[2] > max * .12 : t > max * .08 && (i === 2 || a[2] - t > max * .12)); });
     return h("section", { class: "panel ladder" }, h("div", { class: "ph" }, h("h2", null, "Highest risks now"), h("div", { class: "key" }, h("span", null, h("i", { class: "o" }), "Initial RPN"), h("span", null, h("i", { class: "c" }), "Current RPN"))),
       h("ol", null, top.map(function (it) {
         var c = R.current(it), i = R.initial(it) || c, rv = R.revised(it) != null;
         return h("li", null, h("button", { type: "button", class: "rung " + R.band(c), "aria-label": it.mode + ", RPN " + c + (rv ? ", was " + i : "") + ", " + BAND[R.band(c)], title: it.mode + "\n" + it.cause + "\n" + (rv ? "Initial " + i + ", now " + c : "RPN " + c + ", not revised yet"), onclick: function () { details(b, it.id, ids); } },
           h("span", { class: "nm" }, h("b", null, it.mode), h("small", null, it.cause || it.fn)),
-          h("span", { class: "trk", css: { "--t1": p(100), "--t2": p(200) } }, h("i", { class: "ln", css: { left: p(Math.min(c, i)), width: p(Math.abs(i - c)) } }), rv ? h("i", { class: "o", css: { left: p(i) } }) : null, h("i", { class: "c", css: { left: p(c) } })),
+          h("span", { class: "trk", css: { "--t1": p(k.high), "--t2": p(k.crit) } }, h("i", { class: "ln", css: { left: p(Math.min(c, i)), width: p(Math.abs(i - c)) } }), rv ? h("i", { class: "o", css: { left: p(i) } }) : null, h("i", { class: "c", css: { left: p(c) } })),
           h("span", { class: "v" }, h("b", null, c), h("i", { "aria-hidden": "true" }, MARK[R.band(c)]))));
       })), h("div", { class: "axis", "aria-hidden": "true" }, h("span"), h("span", { class: "ax" }, ticks.map(function (t) { return h("i", { css: { left: p(t) } }, t); })), h("span")),
       items.length > 12 ? btn("See all " + items.length + " items", function () { go("items"); }, "small") : null);
@@ -271,7 +313,7 @@
 
   /* ---------- page ---------- */
   function render() {
-    var b = board(), V = { dash: ["Dashboard", dash], items: ["All items", itemsView], changes: ["Changes", changesView], reviews: ["Reviews", reviewsView] };
+    var b = board(); R.setCut(b.cut); var V = { dash: ["Dashboard", dash], items: ["All items", itemsView], changes: ["Changes", changesView], reviews: ["Reviews", reviewsView] };
     root.replaceChildren(h("header", null, h("div", { class: "wrap bar" }, h("a", { class: "mark", href: "./" }, h("img", { src: "icon.svg", alt: "", width: 26, height: 26 }), "RPN Tracker"),
       h("select", { class: "bsel", "aria-label": "PFMEA", onchange: function (e) { state.active = e.target.value; ui.step = ""; ui.cell = null; save(); } }, state.boards.map(function (x) { return h("option", { value: x.id, selected: x === b }, x.name + (x.demo ? " (sample)" : "")); })),
       h("nav", { "aria-label": "Views" }, Object.keys(V).map(function (k) { return h("button", { type: "button", "aria-current": ui.view === k ? "page" : null, onclick: function () { go(k); } }, V[k][0]); })), btn("Import file", startImport, "primary"), menu())),

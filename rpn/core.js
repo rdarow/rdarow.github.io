@@ -6,6 +6,10 @@ var RPN = (function () {
   var LABEL = { fn: "Process Function", mode: "Failure Mode", effect: "Effect", s: "Si", cls: "Class", cause: "Cause", o: "Oi", controls: "Controls", ctype: "Control Type", d: "Di", rpni: "RPNi", action: "Recommended Action", resp: "Responsibility", plan: "Planned Completion Date", taken: "Actions Taken", actual: "Actual Completion Date", sr: "Sr", or: "Or", dr: "Dr", rpnr: "RPNr" };
   var ORDER = ["fn", "mode", "effect", "s", "cls", "cause", "o", "controls", "ctype", "d", "rpni", "action", "resp", "plan", "taken", "actual", "sr", "or", "dr", "rpnr"];
 
+  var cut = { high: 100, crit: 200 };
+  function setCut(c) { cut = goodCut(c) || { high: 100, crit: 200 }; }
+  function goodCut(c) { return c && Number.isInteger(c.high) && Number.isInteger(c.crit) && c.high >= 1 && c.high < c.crit && c.crit <= 1000 ? { high: c.high, crit: c.crit } : null; }
+
   /* ---------- scoring ---------- */
   function rating(v) { if (v === "" || v == null) return null; var n = Number(v); return Number.isInteger(n) && n >= 1 && n <= 10 ? n : null; }
   function posNum(v) { if (v === "" || v == null) return null; var n = Number(v); return isFinite(n) && n > 0 && n <= 1000 ? n : null; }
@@ -13,7 +17,7 @@ var RPN = (function () {
   function revised(it) { return it.sr && it.or && it.dr ? it.sr * it.or * it.dr : it.rpnr || null; }
   function current(it) { var r = revised(it); return r == null ? initial(it) : r; }
   function now3(it) { return it.sr && it.or && it.dr ? [it.sr, it.or, it.dr] : revised(it) != null ? [null, null, null] : [it.s, it.o, it.d]; }
-  function band(n) { return n == null ? "none" : n >= 200 ? "crit" : n >= 100 ? "high" : "ok"; }
+  function band(n) { return n == null ? "none" : n >= cut.crit ? "crit" : n >= cut.high ? "high" : "ok"; }
   function rank(items) {
     return items.map(function (it, i) { return [it, i]; }).sort(function (a, b) {
       return (current(b[0]) || 0) - (current(a[0]) || 0) || (b[0].s || 0) - (a[0].s || 0) || a[1] - b[1];
@@ -22,14 +26,14 @@ var RPN = (function () {
   function stats(items) {
     var c = items.map(current).filter(function (n) { return n != null; }), i0 = 0, r0 = 0, nr = 0;
     items.forEach(function (it) { var a = initial(it), b = revised(it); if (a && b != null) { i0 += a; r0 += b; nr++; } });
-    return { total: items.length, crit: c.filter(function (n) { return n >= 200; }).length, high: c.filter(function (n) { return n >= 100 && n < 200; }).length,
+    return { total: items.length, crit: c.filter(function (n) { return band(n) === "crit"; }).length, high: c.filter(function (n) { return band(n) === "high"; }).length,
       avg: c.length ? Math.round(c.reduce(function (a, b) { return a + b; }, 0) / c.length) : null, revised: nr, cut: i0 ? Math.round((1 - r0 / i0) * 100) : null };
   }
 
   /* ---------- headers ---------- */
   function norm(v) { return String(v == null ? "" : v).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
   function field(v) {
-    var t = norm(v); if (!t || t.length > 90) return null;
+    var t = norm(v).replace(/^\d+ (?=[a-z])/, ""); if (!t || t.length > 90) return null;
     var rev = /\b(new|revised|final|resulting|after)\b/.test(t), b = t.replace(/\b(new|revised|final|resulting|after|initial|current|rating|ranking|score)\b/g, "").replace(/\s+/g, " ").trim();
     if (/^rpn ?i$/.test(b)) return "rpni"; if (/^rpn ?r$/.test(b)) return "rpnr";
     if (/^(rpn|risk priority number)( rpn)?$/.test(b)) return rev ? "rpnr" : "rpni";
@@ -37,6 +41,8 @@ var RPN = (function () {
     if (/^(s|si|s i|sev|severity)( s| si)?$/.test(b)) return rev ? "sr" : "s";
     if (/^(o|oi|o i|occ|occur|occurrence)( o| oi)?$/.test(b)) return rev ? "or" : "o";
     if (/^(d|di|d i|det|detect|detection)( d| di)?$/.test(b)) return rev ? "dr" : "d";
+    var long = /\bcontrols?\b/.test(t) ? null : /^(severity|occurrence|detection)\b.*\b(of|[sod]|rating|ranking|score)\b/.exec(t);   // "Severity (S) of FE"
+    if (long) return (rev ? { s: "sr", o: "or", d: "dr" } : { s: "s", o: "o", d: "d" })[long[1][0]];
     if (/^(class|classification)$/.test(b)) return "cls";
     if (/action.*taken/.test(t)) return "taken"; if (/recommended/.test(t)) return "action";
     if (/respons/.test(t)) return "resp";
@@ -47,20 +53,50 @@ var RPN = (function () {
     return null;
   }
   var TWIN = { s: "sr", o: "or", d: "dr", rpni: "rpnr" };
-  function findHeader(rows) {
-    var best = null;
-    for (var r = 0; r < Math.min(rows.length, 40); r++) {
-      var map = {}, n = 0;
-      (rows[r] || []).forEach(function (cell, c) {
-        var f = field(cell); if (!f) return;
-        if (map[f] && TWIN[f]) f = TWIN[f];               // a second S / O / D / RPN column holds the revised values
-        if (map[f]) { if (f === "controls") map[f].push(c); return; }
-        map[f] = [c]; n++;
-      });
-      var ok = map.mode && ((map.s && map.o && map.d) || map.rpni);
-      if (ok && (!best || n > best.n)) best = { row: r, map: map, n: n };
+  var AFTER = /action results?|\b(revised|new|resulting|after)\b/;
+  function spread(sheet) {                                 // header cells with merged titles copied across and down
+    if (sheet.head) return sheet.head;
+    var g = []; for (var r = 0; r < Math.min(sheet.rows.length, 60); r++) g.push(Array.from(sheet.rows[r] || [], txt));
+    (sheet.merges || []).forEach(function (m) { if (m.r1 >= g.length || m.c2 > 300) return; var v = g[m.r1][m.c1]; if (v) for (var r = m.r1; r <= Math.min(m.r2, g.length - 1); r++) for (var c = m.c1; c <= m.c2; c++) g[r][c] = v; });
+    return sheet.head = g;
+  }
+  function columns(sheet, row, depth) {                    // each column's titles, top to bottom
+    var g = spread(sheet), w = 0, out = []; for (var r = row; r < row + depth; r++) w = Math.max(w, (g[r] || []).length);
+    for (var c = 0; c < w; c++) { var t = []; for (r = row; r < row + depth; r++) { var v = (g[r] || [])[c]; if (v && t.indexOf(v) < 0) t.push(v); } out.push(t); }
+    return out;
+  }
+  function guess(sheet, row, depth) {
+    var map = {}, n = 0;
+    columns(sheet, row, depth).forEach(function (t, c) {
+      var fs = t.map(field), f = fs.filter(Boolean).pop(); if (!f) return;
+      if (fs.indexOf("controls") >= 0 && /^(prevention|detection|prevent|detect)$/.test(norm(t[t.length - 1]))) f = "controls";
+      if (TWIN[f] && (map[f] || t.slice(0, -1).some(function (x) { return AFTER.test(norm(x)); }))) f = TWIN[f];   // a second S / O / D / RPN, or one under "Action Results", is revised
+      if (map[f]) { if (f === "controls") map[f].push(c); return; }
+      map[f] = [c]; n++;
+    });
+    return { row: row, depth: depth, map: map, n: n };
+  }
+  function ready(m) { return !!(m.mode && ((m.s && m.o && m.d) || m.rpni)); }
+  function subRow(sheet, r) {                              // a real second header row names ratings and holds no numbers
+    var row = (sheet.rows[r] || []).map(txt).filter(Boolean);
+    return row.length && !row.some(function (v) { return /^\d+(\.\d+)?$/.test(v); }) && row.filter(function (v) { return /^(s|o|d|sr|or|dr|rpni|rpnr)$/.test(field(v) || ""); }).length >= 2;
+  }
+  function findHeader(sheet) {
+    var best = null, end = Math.min(sheet.rows.length, 40);
+    for (var r = 0; r < end; r++) for (var d = 1; d <= 3; d++) {
+      if (d > 1 && !subRow(sheet, r + d - 1) ) { if (d === 2 && subRow(sheet, r + 2) && !(sheet.rows[r + 1] || []).some(function (v) { return /^\d+(\.\d+)?$/.test(txt(v)); })) continue; break; }
+      var g = guess(sheet, r, d), score = g.n + (ready(g.map) ? 100 : 0);
+      if (!best || score > best.score || (score === best.score && d < best.depth)) { g.score = score; best = g; }
+    }
+    if (best && best.n < 2) {                              // nothing recognized: offer the first full-looking row
+      var w = 0; for (r = 0; r < end; r++) { var k = (sheet.rows[r] || []).filter(function (v) { return txt(v); }).length; if (k > w) { w = k; best = guess(sheet, r, 1); } }
     }
     return best;
+  }
+  function signature(sheet, row, depth) { return columns(sheet, row, depth).map(function (t) { return norm(t.join(" ")); }).join("|").replace(/\|+$/, ""); }
+  function remembered(sheet, layouts) {                    // a layout the user corrected before, wherever its header now sits
+    for (var l of layouts || []) for (var r = 0; r < Math.min(sheet.rows.length, 40); r++) if (signature(sheet, r, l.depth) === l.sig) return { row: r, depth: l.depth, map: l.map, saved: true };
+    return null;
   }
 
   /* ---------- rows to items ---------- */
@@ -69,20 +105,22 @@ var RPN = (function () {
     var t = txt(v); if (!/^\d{5}(\.\d+)?$/.test(t)) return t;
     var n = Math.floor(Number(t)); return n > 20000 && n < 80000 ? new Date((n - 25569) * 864e5).toISOString().slice(0, 10) : t;
   }
-  function parse(sheet) {
-    var rows = sheet.rows, hd = findHeader(rows); if (!hd) return null;
+  function parse(sheet, hd) {
+    var rows = sheet.rows; hd = hd || findHeader(sheet); if (!hd) return null;
+    if (!ready(hd.map)) return { sheet: sheet.name, items: [], warn: {}, head: hd, ok: false };
+    var last0 = hd.row + hd.depth - 1, title = columns(sheet, hd.row, hd.depth)[hd.map.mode[0]].map(norm);
     var map = hd.map, items = [], warn = { bad: 0, mismatch: 0, dup: 0, unrated: 0 }, seen = {}, last = null, carry = { fn: "", mode: "", effect: "", s: "", cls: "" };
     var merged = {};
     (sheet.merges || []).forEach(function (m) {            // only parent columns are filled from merged cells
       ["fn", "mode", "effect", "s", "cls"].forEach(function (f) {
-        if (!map[f] || map[f][0] < m.c1 || map[f][0] > m.c2 || m.r1 <= hd.row) return;
+        if (!map[f] || map[f][0] < m.c1 || map[f][0] > m.c2 || m.r1 <= last0) return;
         for (var r = m.r1; r <= Math.min(m.r2, rows.length - 1); r++) merged[r + ":" + f] = (rows[m.r1] || [])[m.c1];
       });
     });
-    for (var r = hd.row + 1; r < rows.length; r++) {
+    for (var r = last0 + 1; r < rows.length; r++) {
       var row = rows[r] || [];
       var get = function (f) { if (!map[f]) return ""; var m = merged[r + ":" + f]; return m !== undefined ? m : row[map[f][0]]; };
-      if (field(get("mode")) === "mode" && norm(get("mode")) === norm(rows[hd.row][map.mode[0]])) continue;   // repeated header on a new page
+      if (norm(get("mode")) && title.indexOf(norm(get("mode"))) >= 0) continue;   // repeated header on a new page
       var fn = txt(get("fn"));
       if (fn && fn !== carry.fn) carry = { fn: fn, mode: "", effect: "", s: "", cls: "" };
       var md = txt(get("mode")), newMode = md && md !== carry.mode;
@@ -111,7 +149,7 @@ var RPN = (function () {
       if (current(it) == null) warn.unrated++;
       items.push(it); last = it;
     }
-    return { sheet: sheet.name, items: items, warn: warn, columns: ORDER.filter(function (f) { return map[f]; }) };
+    return { sheet: sheet.name, items: items, warn: warn, head: hd, ok: true };
   }
 
   /* ---------- compare with what is already on the board ---------- */
@@ -203,14 +241,15 @@ var RPN = (function () {
     }
     return out;
   }
-  async function readFile(file) {
+  async function readFile(file, layouts) {
     var buf = await file.arrayBuffer(), u = new Uint8Array(buf), sheets;
     if (u[0] === 0xD0 && u[1] === 0xCF) throw new Error("This is an older .xls file or a password-protected workbook. Open it in Excel, save it as a regular .xlsx or .csv, then import that.");
     if (u[0] === 0x50 && u[1] === 0x4B) sheets = await xlsxSheets(buf);
     else if (/\.(csv|tsv|txt)$/i.test(file.name)) sheets = [{ name: file.name, rows: csvRows(new TextDecoder(u[0] === 0xFF && u[1] === 0xFE ? "utf-16le" : "utf-8").decode(buf)) }];
     else throw new Error("Choose an .xlsx, .xlsm or .csv file.");
-    var found = sheets.map(parse).filter(function (p) { return p && p.items.length; }).sort(function (a, b) { return b.items.length - a.items.length; });
-    if (!found.length) throw new Error("No PFMEA table found. The file needs a header row with Failure Mode plus S, O and D (or RPN).");
+    var found = sheets.filter(function (x) { return x.rows.some(function (row) { return row && row.some(function (v) { return txt(v); }); }); })
+      .map(function (x) { var p = parse(x, remembered(x, layouts)); return { data: x, head: p.head, n: p.items.length }; }).sort(function (a, b) { return b.n - a.n; });
+    if (!found.length) throw new Error("This file is empty.");
     return found;
   }
   function toCsv(items) {
@@ -219,5 +258,5 @@ var RPN = (function () {
       return ORDER.map(function (f) { return q(f === "rpni" ? initial(it) : f === "rpnr" ? revised(it) : it[f]); }).join(",");
     })).join("\r\n");
   }
-  return { RATINGS: RATINGS, TEXT: TEXT, LABEL: LABEL, rating: rating, posNum: posNum, initial: initial, revised: revised, current: current, now3: now3, band: band, rank: rank, stats: stats, parse: parse, compare: compare, snap: snap, differs: differs, change: change, uid: uid, csvRows: csvRows, readFile: readFile, toCsv: toCsv };
+  return { setCut: setCut, goodCut: goodCut, cut: function () { return cut; }, columns: columns, guess: guess, ready: ready, signature: signature, ORDER: ORDER, RATINGS: RATINGS, TEXT: TEXT, LABEL: LABEL, rating: rating, posNum: posNum, initial: initial, revised: revised, current: current, now3: now3, band: band, rank: rank, stats: stats, parse: parse, compare: compare, snap: snap, differs: differs, change: change, uid: uid, csvRows: csvRows, readFile: readFile, toCsv: toCsv };
 })();
