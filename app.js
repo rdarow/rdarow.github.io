@@ -60,10 +60,27 @@ function topbar() {
     h("a", { class: "mark", href: "#top" }, state.profile.name),
     h("nav", { class: "nav", "aria-label": "Sections" }, SECTIONS.map(function (n) { return h("a", { href: "#" + n[0], "data-sec": n[0], "aria-current": ui.active === n[0] ? "true" : null }, n[1]); })),
     h("div", { class: "actions" },
-      h("button", { class: "btn icon", "aria-label": "Switch light or dark theme", title: "Light / dark", onclick: toggleTheme }, h("span", { "aria-hidden": "true" }, "◐")),
-      h("button", { class: "btn", onclick: function () { openPresent(); } }, "▶ Interview mode"),
-      h("a", { class: "btn", href: "print.html?print=1" }, "⎙ Print / PDF"))),
+      h("button", { class: "btn icon", "aria-label": "Switch light or dark theme", title: "Light / dark", onclick: toggleTheme }, icon("theme")),
+      h("button", { class: "btn", onclick: function () { openPresent(); } }, icon("play"), "Interview mode"),
+      h("a", { class: "btn", href: "print.html?print=1" }, icon("print"), "Print / PDF"))),
     h("div", { class: "progress", "aria-hidden": "true" }));
+}
+var ICONS = {
+  theme: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/>',
+  play: '<path d="M8 5.5v13l10-6.5z" fill="currentColor"/>',
+  print: '<path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/><path d="M7 14h10v6H7z"/>',
+  ext: '<path d="M9 6h9v9M18 6 6 18"/>',
+  left: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  right: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  check: '<path d="M5 12.5 10 17 19 7"/>',
+  dial: '<path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l3-6"/>',
+  list: '<path d="M5 7h14M5 12h14M5 17h14"/>'
+};
+/* Small line icons drawn as SVG with one stroke weight; hidden from screen readers. */
+function icon(name) {
+  var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "ico"); s.setAttribute("aria-hidden", "true");
+  s.innerHTML = ICONS[name]; return s;
 }
 function ext(url, label, cls) { return safeUrl(url) ? h("a", { class: cls || "btn", href: safeUrl(url), target: "_blank", rel: "noopener" }, label) : null; }
 function resumeLink(p) { return p.resume && imgSrc({ src: p.resume }) ? h("a", { class: "btn", href: p.resume, target: "_blank", rel: "noopener" }, "Résumé") : null; }
@@ -73,13 +90,12 @@ function hero() {
   return h("div", { class: "hero", id: "top" }, h("div", { class: "wrap" },
     ["tl", "tr", "bl", "br"].map(function (c) { return h("span", { class: "crop " + c, "aria-hidden": "true" }); }),
     h("div", null,
-      h("div", { class: "eyebrow" }, p.headline),
       h("h1", null, p.name),
-      h("div", { class: "dim", "aria-hidden": "true" }, h("span", null, [[state.projects, "projects"], [state.experience, "industry roles"], [state.certs, "certifications"]].map(function (x) { return String(x[0].length).padStart(2, "0") + " " + x[1]; }).join(" · "))),
+      h("div", { class: "dim", "aria-hidden": "true" }, h("span", null, [[state.projects, "projects"], [state.experience, "industry roles"], [state.certs, "certifications"]].map(function (x) { return (String(x[0].length).padStart(2, "0") + " " + x[1]).replace(/ /g, "\u00a0"); }).join(" · "))),
       slogan(p.slogan),
       h("p", { class: "summary" }, p.summary),
-      h("div", { class: "contact" }, h("a", { class: "btn primary", href: "#projects" }, "See my work"), h("a", { class: "btn", href: "#contact" }, "Get in touch"), resumeLink(p), ext(p.linkedin, "LinkedIn ↗")),
-      p.workAuth ? h("a", { class: "auth", href: "#about" }, h("span", { "aria-hidden": "true" }, "✓"), p.workAuth) : null),
+      h("div", { class: "contact" }, h("a", { class: "btn primary", href: "#projects" }, "See my work"), h("a", { class: "btn", href: "#contact" }, "Get in touch"), resumeLink(p), ext(p.linkedin, ["LinkedIn", icon("ext")])),
+      p.workAuth ? h("a", { class: "auth", href: "#about" }, icon("check"), p.workAuth) : null),
     h("div", { class: "idcard" },
       photo ? h("img", { class: "portrait", src: photo, alt: p.name }) : (LOCAL ? h("div", { class: "portrait empty" }, h("span", null, "Your photo goes here"), h("small", null, "Only visible in this preview")) : null),
       h("div", { class: "tblock", "aria-label": "Portfolio title block" },
@@ -88,14 +104,14 @@ function hero() {
 }
 function contactSec() {
   var p = state.profile;
-  return h("section", { class: "block wrap" }, sectionHead("contact", "Contact", "Open a line"),
+  return h("section", { class: "block wrap" }, sectionHead("contact", "Contact"),
     h("div", { class: "cta" },
       h("div", null, h("h3", null, "Let's talk."), h("p", null, p.contact || "")),
       h("div", { class: "cta-links" },
         p.email ? h("a", { class: "cta-mail", href: "mailto:" + p.email }, p.email) : null,
         h("div", { class: "contact" },
           p.email ? h("button", { class: "btn", onclick: function (e) { copy(p.email, e.currentTarget); } }, "Copy email") : null,
-          ext(p.linkedin, "LinkedIn ↗"), resumeLink(p), h("a", { class: "btn", href: "print.html" }, "Printable portfolio")))));
+          ext(p.linkedin, ["LinkedIn", icon("ext")]), resumeLink(p), h("a", { class: "btn", href: "print.html" }, "Printable portfolio")))));
 }
 /* Slogan: each line's last word is the keyword, set in the accent color. */
 function slogan(lines) {
@@ -109,13 +125,13 @@ function slogan(lines) {
 function aboutSec() {
   var a = state.about; if (!a) return null;
   var story = a.story || [];
-  return h("section", { class: "block wrap" }, sectionHead("about", "My Story", "Who I am"),
+  return h("section", { class: "block wrap" }, sectionHead("about", "My Story"),
     h("div", { class: "about rv", "data-rv": "about" },
       h("div", { class: "about-story" }, story.map(function (t, i) { return /^> /.test(t) ? h("blockquote", null, t.slice(2)) : h("p", { class: i ? null : "about-lead" }, t); }),
         (a.photos || []).filter(imgSrc).length ? h("div", { class: "about-photos" }, a.photos.filter(imgSrc).map(fig)) : null),
       h("aside", { class: "about-side" },
         (a.eligibility || []).length ? h("div", { class: "elig" },
-          h("div", { class: "elig-head" }, h("span", null, "Work eligibility"), h("span", { class: "elig-ok" }, "✓ No sponsorship needed")),
+          h("div", { class: "elig-head" }, h("span", null, "Work eligibility"), h("span", { class: "elig-ok" }, icon("check"), "No sponsorship needed")),
           a.eligibility.map(function (e) { return h("div", { class: "elig-row" }, h("span", { class: "k" }, e.k), h("span", { class: "v" }, e.v)); })) : null,
         (a.facts || []).length ? h("div", { class: "tblock" }, a.facts.map(function (f) { return tb(f.k, f.v, true); })) : null,
         (a.interests || []).length ? h("div", null, h("div", { class: "lbl" }, "Outside the shop"), tags(a.interests)) : null)),
@@ -125,7 +141,7 @@ function aboutSec() {
 }
 function sectionHead(id, title, note) {
   var i = SECTIONS.map(function (s) { return s[0]; }).indexOf(id);
-  return h("div", { class: "shead rv", "data-rv": "h-" + id }, h("h2", { id: id }, i >= 0 ? h("span", { class: "secno", "aria-hidden": "true" }, String(i + 1).padStart(2, "0")) : null, title), h("span", { class: "note" }, note));
+  return h("div", { class: "shead rv", "data-rv": "h-" + id }, h("h2", { id: id }, i >= 0 ? h("span", { class: "secno", "aria-hidden": "true" }, String(i + 1).padStart(2, "0")) : null, title), note ? h("span", { class: "note" }, note) : null);
 }
 function projectsSec() {
   var counts = { all: state.projects.length };
@@ -135,8 +151,8 @@ function projectsSec() {
       KINDS[c[0]] ? h("span", { class: "dot" }) : null, c[1], h("span", { class: "n" }, counts[c[0]]));
   });
   var viewBtns = h("div", { class: "viewsw", role: "group", "aria-label": "Show projects as" },
-    [["dial", "◎ Dial"], ["list", "☰ List"]].map(function (v) {
-      return h("button", { class: "chip", "aria-pressed": String(ui.view === v[0]), onclick: function () { ui.view = v[0]; try { localStorage.setItem("pf-view", v[0]); } catch (e) {} render(); } }, v[1]);
+    [["dial", "Dial"], ["list", "List"]].map(function (v) {
+      return h("button", { class: "chip", "aria-pressed": String(ui.view === v[0]), onclick: function () { ui.view = v[0]; try { localStorage.setItem("pf-view", v[0]); } catch (e) {} render(); } }, icon(v[0]), v[1]);
     }));
   var list = visible();
   return h("section", { class: "block wrap" },
@@ -152,12 +168,12 @@ function featured() {
   var p = byId(state.featured) || state.projects[0], k = KINDS[p.kind] || KINDS.d, im = (p.images || []).filter(imgSrc)[0];
   return h("article", { class: "feat rv " + k.cls, "data-rv": "feat" },
     h("div", { class: "feat-main" },
-      h("div", { class: "feat-flag" }, h("span", null, "Featured"), h("span", { class: "kind" }, h("span", { class: "dot" }), k.label + " · " + dwg(p))),
+      h("div", { class: "feat-flag" }, h("span", { class: "kind" }, h("span", { class: "dot" }), k.label + " · " + dwg(p))),
       h("h3", null, h("a", { href: openLink(p) }, p.title)),
       h("p", { class: "feat-sum" }, p.summary),
       (p.metrics || []).length ? metrics(p) : (p.results || []).length ? h("div", null, h("div", { class: "lbl" }, "Key results"), h("ul", { class: "bul feat-res" }, p.results.slice(0, 3).map(function (x) { return h("li", null, x); }))) : null,
       tags(p.tools),
-      h("div", { class: "feat-act" }, h("a", { class: "btn primary", href: openLink(p) }, "Open project →"),
+      h("div", { class: "feat-act" }, h("a", { class: "btn primary", href: openLink(p) }, "Open project"),
         h("span", { class: "mono feat-meta" }, [p.org, p.dates].filter(Boolean).join(" · ")))),
     p.demo === "pipe" ? h("div", { class: "feat-art has-demo" }, pipeDemo()) : h("a", { class: "feat-art", href: openLink(p), "aria-label": "Open " + p.title }, im ? h("img", { src: imgSrc(im), alt: im.caption || p.title }) : plate(p)),
     flow(p));
@@ -252,16 +268,16 @@ function dialView(list) {
       h("span", { class: "dc-title" }, p.title),
       h("span", { class: "dc-meta" }, [p.org, p.dates].filter(Boolean).join(" · ")),
       h("span", { class: "dc-sum" }, p.summary),
-      h("span", { class: "dc-foot" }, h("span", { class: "status " + (p.status === "wip" ? "wip" : "done") }, p.status === "wip" ? "In progress" : "Complete"), h("span", { class: "dc-open" }, "Open project →")));
+      h("span", { class: "dc-foot" }, h("span", { class: "status " + (p.status === "wip" ? "wip" : "done") }, p.status === "wip" ? "In progress" : "Complete"), h("span", { class: "dc-open" }, "Open project")));
   });
   return h("div", { class: "dial rv", "data-rv": "dial" },
     h("div", { class: "dial-track", tabindex: "0", role: "group", "aria-roledescription": "dial", "aria-label": "Projects. Arrow keys turn the dial, Enter opens the project in the center." }, cards),
     h("div", { class: "dial-ctrl" },
-      h("button", { class: "btn small dial-btn", type: "button", "aria-label": "Previous project", onclick: function () { dialGo(ui.dial - 1); } }, "←"),
+      h("button", { class: "btn small dial-btn", type: "button", "aria-label": "Previous project", onclick: function () { dialGo(ui.dial - 1); } }, icon("left")),
       dialFace(list),
-      h("button", { class: "btn small dial-btn", type: "button", "aria-label": "Next project", onclick: function () { dialGo(ui.dial + 1); } }, "→")),
+      h("button", { class: "btn small dial-btn", type: "button", "aria-label": "Next project", onclick: function () { dialGo(ui.dial + 1); } }, icon("right"))),
     h("div", { class: "dial-read", "aria-live": "polite" }),
-    h("div", { class: "dial-hint" }, window.matchMedia && matchMedia("(pointer: coarse)").matches ? "Swipe or tap a tick to turn · tap the center card to open" : "Scroll, drag or use ← → to turn · click the center card to open"));
+    h("div", { class: "dial-hint" }, window.matchMedia && matchMedia("(pointer: coarse)").matches ? "Swipe or tap a tick to turn · tap the center card to open" : "Scroll, drag or use the arrow keys to turn · click the center card to open"));
 }
 function dialTrack() { return root.querySelector(".dial-track"); }
 function dialStep(track) { var c = track.children; return c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : 1; }
@@ -337,7 +353,7 @@ function projectPage(p) {
   function part(letter, title, body) { return h("section", { class: "pp-part rv", "data-rv": "pp-" + p.id + letter }, h("div", { class: "pp-zone" }, letter), h("div", null, h("h2", null, title), body)); }
   return h("main", { class: "ppage " + k.cls },
     h("div", { class: "pp-hero" }, h("div", { class: "wrap" },
-      h("a", { class: "pp-back", href: "#projects" }, "← All projects"),
+      h("a", { class: "pp-back", href: "#projects" }, icon("left"), "All projects"),
       h("div", { class: "pp-grid" },
         h("div", null,
           h("div", { class: "kind" }, h("span", { class: "dot" }), k.label + " · " + dwg(p)),
@@ -356,8 +372,8 @@ function projectPage(p) {
       part("C", "Results", bullets(p.results)),
       linksRow(p.links),
       h("nav", { class: "pp-nav", "aria-label": "Other projects" },
-        prev ? h("a", { class: "pp-prev", href: openLink(prev) }, h("span", { class: "k" }, "← Previous · " + dwg(prev)), h("span", { class: "t" }, prev.title)) : h("span"),
-        next ? h("a", { class: "pp-next", href: openLink(next) }, h("span", { class: "k" }, "Next · " + dwg(next) + " →"), h("span", { class: "t" }, next.title)) : h("span"))));
+        prev ? h("a", { class: "pp-prev", href: openLink(prev) }, h("span", { class: "k" }, "Previous · " + dwg(prev)), h("span", { class: "t" }, prev.title)) : h("span"),
+        next ? h("a", { class: "pp-next", href: openLink(next) }, h("span", { class: "k" }, "Next · " + dwg(next)), h("span", { class: "t" }, next.title)) : h("span"))));
 }
 function sheet(p) {
   var k = KINDS[p.kind] || KINDS.d, imgs = (p.images || []).filter(imgSrc);
@@ -387,11 +403,11 @@ function detailCols(p) {
 }
 function fig(im) { return h("figure", { class: "fig" }, h("a", { href: imgSrc(im), target: "_blank", rel: "noopener", title: "Open full size" }, h("img", { src: imgSrc(im), alt: im.caption || "Project image", loading: "lazy" })), im.caption ? h("figcaption", null, im.caption) : null); }
 /* "app": a folder in this site that holds a working program, such as "rpn/". */
-function appBtn(p) { return /^[a-z0-9-]+\/$/.test(p.app || "") ? h("a", { class: "btn primary pp-app", href: p.app }, "Open the app →") : null; }
-function linksRow(links) { var ok = (links || []).filter(function (l) { return safeUrl(l.url); }); return ok.length ? h("div", { class: "links" }, ok.map(function (l) { return h("a", { href: safeUrl(l.url), target: "_blank", rel: "noopener" }, (l.label || "Link") + " ↗"); })) : null; }
+function appBtn(p) { return /^[a-z0-9-]+\/$/.test(p.app || "") ? h("a", { class: "btn primary pp-app", href: p.app }, "Open the app") : null; }
+function linksRow(links) { var ok = (links || []).filter(function (l) { return safeUrl(l.url); }); return ok.length ? h("div", { class: "links" }, ok.map(function (l) { return h("a", { href: safeUrl(l.url), target: "_blank", rel: "noopener" }, [l.label || "Link", icon("ext")]); })) : null; }
 function bullets(b) { return h("ul", { class: "bul" }, (b || []).map(function (x) { return h("li", null, x); })); }
 function experienceSec() {
-  return h("section", { class: "block wrap" }, sectionHead("experience", "Experience", "Industry"),
+  return h("section", { class: "block wrap" }, sectionHead("experience", "Experience"),
     h("div", { class: "xp" }, state.experience.map(function (x) {
       return h("div", { class: "xp-item" }, h("div", { class: "xp-when" }, x.dates, h("br"), x.location),
         h("div", null, h("h3", null, x.company), h("div", { class: "xp-role" }, x.role), bullets(x.bullets)),
@@ -406,19 +422,19 @@ function certsSec() {
         h("div", { class: "seal", "aria-hidden": "true" }, c.code || "✓"),
         h("h3", null, c.name),
         h("div", { class: "meta" }, meta.map(function (m, j) { return [j ? h("br") : null, m]; })),
-        safeUrl(c.url) ? h("a", { href: safeUrl(c.url), target: "_blank", rel: "noopener" }, "Verify credential ↗") : null);
+        safeUrl(c.url) ? h("a", { href: safeUrl(c.url), target: "_blank", rel: "noopener" }, "Verify credential", icon("ext")) : null);
     })));
 }
 function skillsSec() {
   var p = state.profile;
-  return h("section", { class: "block wrap" }, sectionHead("skills", "Skills & Education", "Tools I use"),
+  return h("section", { class: "block wrap" }, sectionHead("skills", "Skills & Education"),
     h("div", { class: "skills" },
       h("div", { class: "edu" }, h("div", { class: "lbl" }, "Education"), h("div", null, h("strong", null, p.degree), ", " + p.school + " · " + p.grad,
         p.coursework && p.coursework.length ? h("ul", { class: "tags", style: "margin-top:8px" }, p.coursework.map(function (t) { return h("li", null, t); })) : null)),
       state.skills.map(function (s) { return h("div", { class: "skill-row" }, h("div", { class: "lbl" }, s.group), h("div", null, tags(s.items))); })));
 }
 function leadershipSec() {
-  return h("section", { class: "block wrap" }, sectionHead("leadership", "Leadership", "Campus"),
+  return h("section", { class: "block wrap" }, sectionHead("leadership", "Leadership"),
     h("div", { class: "xp" }, state.leadership.map(function (x) {
       return h("div", { class: "xp-item" }, h("div", { class: "xp-when" }, x.dates),
         h("div", null, h("h3", null, x.org), h("div", { class: "xp-role" }, x.role), bullets(x.bullets)));
@@ -510,8 +526,8 @@ function presentView() {
   return h("div", { class: "present", role: "dialog", "aria-label": "Interview mode" },
     h("div", { class: "p-bar" }, h("span", null, state.profile.name.toUpperCase() + " · SHEET " + (ui.slide + 1) + " OF " + s.length),
       h("div", { class: "actions" },
-        h("button", { class: "btn small", onclick: function () { go(-1); }, disabled: ui.slide === 0 || null }, "← Prev"),
-        h("button", { class: "btn small", onclick: function () { go(1); }, disabled: ui.slide === s.length - 1 || null }, "Next →"),
+        h("button", { class: "btn small", onclick: function () { go(-1); }, disabled: ui.slide === 0 || null }, icon("left"), "Prev"),
+        h("button", { class: "btn small", onclick: function () { go(1); }, disabled: ui.slide === s.length - 1 || null }, "Next", icon("right")),
         h("button", { class: "btn small", onclick: fullscreen }, "Full screen"),
         h("button", { class: "btn small primary", onclick: closePresent }, "Exit"))),
     h("div", { class: "p-stage" }, s[ui.slide]()));

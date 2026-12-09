@@ -78,7 +78,7 @@ section.block{padding-block:56px 8px}
 .dot{background:var(--k)}
 
 .sheets{display:grid;gap:18px}
-.sheet{background:var(--surface);border:1px solid var(--line-strong);border-radius:2px;display:grid;grid-template-columns:minmax(0,1fr) 290px;position:relative}
+.sheet{background:var(--surface);border:1px solid var(--line-strong);border-radius:0;display:grid;grid-template-columns:minmax(0,1fr) 290px;position:relative}
 .sheet::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--k)}
 .sheet .main{padding:22px 24px 20px 28px;min-width:0;display:flex;flex-direction:column;gap:10px}
 .sheet .side{border-left:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -238,7 +238,6 @@ details.more[open] summary::before{transform:rotate(180deg)}
 .feat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--k)}
 .feat-main{padding:28px 30px 26px 36px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .feat-flag{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.feat-flag>span:first-child{font:600 11px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;background:var(--ink);color:var(--surface);padding:5px 8px;border-radius:2px}
 .feat h3{font-size:clamp(28px,3.6vw,40px);font-weight:800;font-stretch:78%;line-height:1.02;text-transform:uppercase}
 .feat h3 a,.sheet h3 a{color:inherit;text-decoration:none}
 .feat h3 a:hover,.sheet h3 a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--k)}
@@ -274,7 +273,7 @@ details.more[open] summary::before{transform:rotate(180deg)}
 .dial-track::-webkit-scrollbar{display:none}
 .dial-track.dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
 .dial-track.dragging .dcard{pointer-events:none}
-.dcard{flex:0 0 var(--cw);scroll-snap-align:center;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-top:4px solid var(--k);border-radius:2px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px;min-height:236px;cursor:pointer;transform-origin:50% 120%;will-change:transform,opacity;transition:border-color .2s,box-shadow .25s}
+.dcard{flex:0 0 var(--cw);scroll-snap-align:center;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-top:4px solid var(--k);border-radius:0;padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px;min-height:236px;cursor:pointer;transform-origin:50% 120%;will-change:transform,opacity;transition:border-color .2s,box-shadow .25s}
 .dcard.on{border-color:var(--k);box-shadow:0 18px 40px -22px rgba(0,0,0,.55),0 0 0 1px var(--k)}
 .dial-track:focus-visible .dcard.on{outline:2px solid var(--accent);outline-offset:4px}
 .dc-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -298,7 +297,7 @@ details.more[open] summary::before{transform:rotate(180deg)}
 .dial-face .major.on text{fill:var(--ink);font-weight:600}
 .dial-face .pointer{fill:var(--accent)}
 .dial-read{text-align:center;font:500 12px/1.4 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin-top:8px;min-height:1.4em;padding:0 16px}
-.dial-hint{text-align:center;font:11px var(--f-mono);color:var(--muted);margin-top:4px;letter-spacing:.04em}
+.dial-hint{text-align:center;font:11px/1.5 var(--f-mono);color:var(--muted);margin:4px auto 0;letter-spacing:.04em;max-width:calc(100vw - 40px);text-wrap:balance}
 
 /* ---------- Project page ---------- */
 .pp-hero{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border-bottom:1px solid var(--line);position:relative}
@@ -346,7 +345,8 @@ details.more[open] summary::before{transform:rotate(180deg)}
 .slogan strong{color:var(--accent);font-weight:600}
 .sl-line{white-space:nowrap}
 .intro .hero .slogan{animation:rise .7s cubic-bezier(.2,.7,.2,1) .14s both}
-.slide .slogan{font-size:clamp(15px,1.5vw,20px)}
+.slide .slogan{font:700 clamp(20px,2vw,28px)/1.16 var(--f-display);font-stretch:88%;color:var(--ink)}
+.slide .slogan strong{font-weight:750}
 .foot-slogan{color:var(--ink)}
 
 /* ---------- About ---------- */
@@ -440,3 +440,10 @@ details.more[open] summary::before{transform:rotate(180deg)}
 .fig a{display:block;cursor:zoom-in}
 
 .pp-app{justify-self:start;align-self:flex-start;width:fit-content;margin-top:18px;font-size:15px;padding:12px 18px}
+
+/* Polish: drawn icons, themed caret, steady numerals */
+.ico{width:1.05em;height:1.05em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em}
+.elig-ok,.pp-back{display:inline-flex;align-items:center;gap:.4em}
+.links a{display:inline-flex;align-items:center;gap:.3em}
+input,textarea{caret-color:var(--accent)}
+.xp-metric strong,.metrics strong,.dc-no,.tblock .v,.chip .n{font-variant-numeric:tabular-nums}
